@@ -127,6 +127,93 @@ function startLoadingSequence() {
   }, 2200);
 }
 
+// Floating Mugshots Logic
+function startLoaderMugshots() {
+  const container = document.querySelector('.loader-visuals');
+  if (!container) return;
+
+  let active = true;
+
+  // Stop when loader is hidden
+  const observer = new MutationObserver((mutations) => {
+    mutations.forEach((mutation) => {
+      if (mutation.target.classList.contains('hidden')) {
+        active = false;
+        container.innerHTML = ''; // Cleanup
+        observer.disconnect();
+      }
+    });
+  });
+  
+  observer.observe(document.getElementById('loaderOverlay'), { attributes: true, attributeFilter: ['class'] });
+
+  function spawnMugshot() {
+    if (!active) return;
+
+    const img = document.createElement('img');
+    const randomSrc = MUGSHOT_IMAGES[Math.floor(Math.random() * MUGSHOT_IMAGES.length)];
+    img.src = randomSrc;
+    img.classList.add('floating-mugshot');
+
+    // Random Position Logic to strictly avoid center content area
+    // Center Safe Zone: 30% to 70% width, 30% to 70% height (roughly)
+    // We will pick a quadrant first, then randomize within that quadrant outside the safe zone
+    
+    // 0: Top-Left, 1: Top-Right, 2: Bottom-Left, 3: Bottom-Right
+    const quadrant = Math.floor(Math.random() * 4);
+    
+    let top, left;
+
+    // Margins to keep images fully on screen (approx 10% edge buffer)
+    // Images are large now, so we need more buffer.
+    const edgeBuffer = 15; 
+    
+    // Safe zone exclusion:
+    // We want to place images in the outer ring.
+    
+    if (Math.random() > 0.5) {
+      // Place in Side Columns (Left or Right)
+      // Left: 5-25%, Right: 75-95%
+      left = Math.random() > 0.5 ? 
+        (Math.random() * 20 + 5) : // Left side
+        (Math.random() * 20 + 75); // Right side
+      
+      // Vertical can be anywhere (10-90%)
+      top = Math.random() * 80 + 10;
+    } else {
+      // Place in Top/Bottom Rows
+      // Top: 5-25%, Bottom: 75-95%
+      top = Math.random() > 0.5 ?
+        (Math.random() * 20 + 5) : // Top side
+        (Math.random() * 20 + 75); // Bottom side
+        
+      // Horizontal can be anywhere (10-90%)
+      left = Math.random() * 80 + 10;
+    }
+
+    img.style.top = `${top}%`;
+    img.style.left = `${left}%`;
+    
+    // Random Scale
+    const scale = 0.8 + Math.random() * 0.4; // 0.8 to 1.2
+    img.style.transform = `scale(${scale})`;
+
+    container.appendChild(img);
+
+    // Remove after animation (4s defined in CSS)
+    setTimeout(() => {
+      if (img.parentNode) img.parentNode.removeChild(img);
+    }, 4000);
+
+    // Next spawn
+    if (active) {
+      setTimeout(spawnMugshot, 400 + Math.random() * 800);
+    }
+  }
+
+  spawnMugshot();
+}
+
 // User Interaction Trigger
 loaderContinue.addEventListener('click', () => {
   loaderOverlay.classList.add('hidden');
@@ -146,3 +233,4 @@ loaderContinue.addEventListener('click', () => {
 
 // Start everything
 startLoadingSequence();
+startLoaderMugshots();
