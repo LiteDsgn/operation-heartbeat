@@ -6,6 +6,11 @@ import { getGameConfig } from '../game-config.js';
 
 // Configuration
 const CONFIG = getGameConfig().level2;
+const GLOBAL_CONFIG = getGameConfig().global;
+
+// Update Dynamic Content
+const nameEl = document.querySelector('.brief-text em');
+if (nameEl && GLOBAL_CONFIG.RECIPIENT) nameEl.textContent = GLOBAL_CONFIG.RECIPIENT;
 
 // Init Shared
 initBackground();

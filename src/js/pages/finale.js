@@ -15,6 +15,7 @@ initFooter('Operation: Heartbeat &middot; February 14, 2026 &middot; Encrypted w
 
 // Configuration
 const CONFIG = getGameConfig().finale;
+const GLOBAL_CONFIG = getGameConfig().global;
 const LETTER_LINES = CONFIG.LETTER_LINES;
 
 // Update Agenda Content

@@ -6,6 +6,10 @@ import { getGameConfig } from '../game-config.js';
 
 // Configuration
 const CONFIG = getGameConfig().level1;
+const GLOBAL_CONFIG = getGameConfig().global;
+
+// Replace placeholder in hints
+CONFIG.HINTS = CONFIG.HINTS.map(hint => hint.replace('[Wife\'s Name]', GLOBAL_CONFIG.RECIPIENT));
 
 // Init Shared
 initBackground();

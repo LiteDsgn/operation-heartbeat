@@ -1,4 +1,8 @@
 export const DEFAULT_CONFIG = {
+  global: {
+    RECIPIENT: 'Lanre',
+    CODENAME: 'Valentine'
+  },
   level1: {
     IMAGE_URL: 'src/assets/puzzle-level.webp',
     CORRECT_ANSWERS: ['unilag'],
@@ -83,6 +87,7 @@ export function getGameConfig() {
       // Simple merge: assumes structure hasn't drastically changed
       const parsed = JSON.parse(saved);
       return { 
+        global: { ...DEFAULT_CONFIG.global, ...parsed.global },
         level1: { ...DEFAULT_CONFIG.level1, ...parsed.level1 },
         level2: { ...DEFAULT_CONFIG.level2, ...parsed.level2 },
         level3: { ...DEFAULT_CONFIG.level3, ...parsed.level3 },

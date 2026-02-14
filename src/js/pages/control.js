@@ -4,6 +4,10 @@ const config = getGameConfig();
 
 // DOM Elements
 const inputs = {
+  global: {
+    recipient: document.getElementById('g_recipient'),
+    codename: document.getElementById('g_codename'),
+  },
   l1: {
     image: document.getElementById('l1_image'),
     answers: document.getElementById('l1_answers'),
@@ -36,6 +40,10 @@ const toast = document.getElementById('toast');
 
 // Initialize Fields
 function init() {
+  // Global
+  inputs.global.recipient.value = config.global.RECIPIENT || 'Lanre';
+  inputs.global.codename.value = config.global.CODENAME || 'Valentine';
+
   // Level 1
   inputs.l1.image.value = config.level1.IMAGE_URL;
   inputs.l1.answers.value = config.level1.CORRECT_ANSWERS.join(', ');
@@ -98,6 +106,11 @@ saveBtn.addEventListener('click', () => {
   const l3Hidden = l3Unique.filter(l => !l3Revealed.includes(l));
 
   const newConfig = {
+    global: {
+      ...config.global,
+      RECIPIENT: inputs.global.recipient.value.trim(),
+      CODENAME: inputs.global.codename.value.trim(),
+    },
     level1: {
       ...config.level1,
       IMAGE_URL: inputs.l1.image.value.trim(),

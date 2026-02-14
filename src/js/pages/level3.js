@@ -6,6 +6,7 @@ import { getGameConfig } from '../game-config.js';
 
 // Configuration
 const CONFIG = getGameConfig().level3;
+const GLOBAL_CONFIG = getGameConfig().global;
 
 // Init Shared
 initBackground();

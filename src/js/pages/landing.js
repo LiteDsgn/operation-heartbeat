@@ -2,11 +2,22 @@ import { initBackground } from '../components/background.js';
 import { initTopbar } from '../components/topbar.js';
 import { initFooter } from '../components/footer.js';
 import { typeWriter, select } from '../utils.js';
+import { getGameConfig } from '../game-config.js';
+
+// Configuration
+const GLOBAL_CONFIG = getGameConfig().global;
 
 // Init Shared Components
 initBackground();
 initTopbar({ currentLevel: 0 }); // 0 = Landing
 initFooter();
+
+// Update Dynamic Content
+const subjectNameEl = document.querySelector('.subject-name');
+if (subjectNameEl) subjectNameEl.textContent = GLOBAL_CONFIG.RECIPIENT;
+
+const codenameEl = document.querySelector('.intel-value.text-gold-light');
+if (codenameEl) codenameEl.textContent = GLOBAL_CONFIG.CODENAME;
 
 // Page Specific Logic
 const messages = [
