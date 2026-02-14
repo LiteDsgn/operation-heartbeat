@@ -109,11 +109,36 @@ function initMugshotAnimation() {
   }
 }
 
-// Start typing with cinematic delay
-setTimeout(() => {
-  initMugshotAnimation(); // Start mugshot animation
-  typeWriter(messageEl, messages, () => {
-    // On complete
-    setTimeout(() => ctaBtn.classList.add('visible'), 400);
-  });
-}, 1800);
+// Start sequence
+const loaderOverlay = select('#loaderOverlay');
+const loaderBar = select('.loader-bar');
+const loaderContinue = select('#loaderContinue');
+
+function startLoadingSequence() {
+  // Start loading bar
+  setTimeout(() => {
+    loaderBar.style.width = '100%';
+  }, 100);
+
+  // Show continue button after loading
+  setTimeout(() => {
+    loaderContinue.classList.add('visible');
+  }, 2200);
+}
+
+// User Interaction Trigger
+loaderContinue.addEventListener('click', () => {
+  loaderOverlay.classList.add('hidden');
+  
+  // Start page animations
+  setTimeout(() => {
+    initMugshotAnimation(); // Start mugshot animation
+    typeWriter(messageEl, messages, () => {
+      // On complete
+      setTimeout(() => ctaBtn.classList.add('visible'), 400);
+    });
+  }, 800);
+});
+
+// Start everything
+startLoadingSequence();
