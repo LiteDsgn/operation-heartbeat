@@ -1,20 +1,20 @@
 export const DEFAULT_CONFIG = {
   global: {
-    RECIPIENT: 'Lanre',
-    CODENAME: 'Valentine'
+    RECIPIENT: 'Olanrewaju',
+    CODENAME: 'Mummy Torera'
   },
   level1: {
     IMAGE_URL: 'src/assets/puzzle-level.webp',
     CORRECT_ANSWERS: ['unilag'],
     HINTS: [
-      'Think back to where we had our very first dinner together...',
-      'It was a warm evening, and the lights were golden...',
-      'The name has [X] letters...',
+      'Think back to where we first met...',
+      'We used to walk the entire place on foot together...',
+      'The name has [A] letters...'
     ]
   },
   level2: {
     SECRET_WORD: 'ADORED',
-    MAX_ATTEMPTS: 8,
+    MAX_ATTEMPTS: 5,
     WORD_LENGTH: 6,
     HINT_MESSAGE: "A six-letter word describing how I feel about you..."
   },
@@ -58,7 +58,7 @@ export const DEFAULT_CONFIG = {
       "My love,",
       "",
       "If you're reading this, you've broken through every firewall",
-      "I could build — which, honestly, doesn't surprise me.",
+      "I could build - which, honestly, doesn't surprise me.",
       "You've been breaking through my defenses since the day we met.",
       "",
       "You are my {rose}favorite person{/rose} in every room,",
@@ -67,13 +67,13 @@ export const DEFAULT_CONFIG = {
       "when the mission gets complicated.",
       "",
       "Every year with you is better than the last.",
-      "And I have just one question left...",
+      "And I have just one question left..."
     ],
     AGENDA: {
       TITLE: "Valentine's Evening, 2026",
       PASS_ID: "OP-HB-2026",
-      TIME: "7:00 PM",
-      LOCATION: "[Restaurant Name]",
+      TIME: "8:00 PM",
+      LOCATION: "Our Bedroom. Hahaha!",
       DRESS_CODE: "Elegant Evening",
       OBJECTIVE: "A dinner worthy of us"
     }
