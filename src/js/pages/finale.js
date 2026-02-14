@@ -2,6 +2,7 @@ import { initBackground } from '../components/background.js';
 import { initTopbar } from '../components/topbar.js';
 import { initFooter } from '../components/footer.js';
 import { select } from '../utils.js';
+import { getGameConfig } from '../game-config.js';
 
 // Init Shared
 initBackground();
@@ -13,21 +14,34 @@ initTopbar({
 initFooter('Operation: Heartbeat &middot; February 14, 2026 &middot; Encrypted with Love');
 
 // Configuration
-const LETTER_LINES = [
-  "My love,",
-  "",
-  "If you're reading this, you've broken through every firewall",
-  "I could build — which, honestly, doesn't surprise me.",
-  "You've been breaking through my defenses since the day we met.",
-  "",
-  "You are my {rose}favorite person{/rose} in every room,",
-  "my {hl}best friend{/hl} in every storm,",
-  "and the only one I want beside me",
-  "when the mission gets complicated.",
-  "",
-  "Every year with you is better than the last.",
-  "And I have just one question left...",
-];
+const CONFIG = getGameConfig().finale;
+const LETTER_LINES = CONFIG.LETTER_LINES;
+
+// Update Agenda Content
+const agenda = CONFIG.AGENDA;
+if (agenda) {
+  const safeSelect = (s) => {
+    const el = document.querySelector(s);
+    if (!el) console.warn('Missing element:', s);
+    return el;
+  };
+
+  const titleEl = safeSelect('.agenda-title');
+  if (titleEl) titleEl.textContent = agenda.TITLE || "Valentine's Evening, 2026";
+
+  const passEl = safeSelect('.agenda-pass-val');
+  if (passEl) passEl.textContent = agenda.PASS_ID || "OP-HB-2026";
+
+  // We need to target agenda items by their label or position since they lack IDs
+  const agendaItems = document.querySelectorAll('.agenda-item');
+  if (agendaItems.length >= 4) {
+    // 0: Time, 1: Location, 2: Dress Code, 3: Objective
+    agendaItems[0].querySelector('.agenda-item-value').textContent = agenda.TIME || "7:00 PM";
+    agendaItems[1].querySelector('.agenda-item-value').textContent = agenda.LOCATION || "[Restaurant Name]";
+    agendaItems[2].querySelector('.agenda-item-value').textContent = agenda.DRESS_CODE || "Elegant Evening";
+    agendaItems[3].querySelector('.agenda-item-value').textContent = agenda.OBJECTIVE || "A dinner worthy of us";
+  }
+}
 
 // DOM Elements
 const letterEl = select('#letterBody');

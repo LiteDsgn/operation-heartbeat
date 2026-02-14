@@ -2,21 +2,10 @@ import { initBackground } from '../components/background.js';
 import { initTopbar } from '../components/topbar.js';
 import { initFooter } from '../components/footer.js';
 import { select } from '../utils.js';
+import { getGameConfig } from '../game-config.js';
 
 // Configuration
-const CONFIG = {
-  SECRET_WORD: 'FOREVER',
-  MAX_ATTEMPTS: 5,
-  CIPHER_MAP: {
-    F: { symbol: '✧', name: 'Star' },
-    O: { symbol: '☽', name: 'Moon' },
-    R: { symbol: '✿', name: 'Flower' },
-    E: { symbol: '☀', name: 'Sun' },
-    V: { symbol: '❋', name: 'Snowflake' },
-  },
-  REVEALED_LETTERS: ['F', 'O', 'E'],
-  HIDDEN_LETTERS: ['R', 'V']
-};
+const CONFIG = getGameConfig().level3;
 
 // Init Shared
 initBackground();

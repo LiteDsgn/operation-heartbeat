@@ -2,13 +2,10 @@ import { initBackground } from '../components/background.js';
 import { initTopbar } from '../components/topbar.js';
 import { initFooter } from '../components/footer.js';
 import { select } from '../utils.js';
+import { getGameConfig } from '../game-config.js';
 
 // Configuration
-const CONFIG = {
-  SECRET_WORD: 'ADORED',
-  MAX_ATTEMPTS: 8,
-  WORD_LENGTH: 6
-};
+const CONFIG = getGameConfig().level2;
 
 // Init Shared
 initBackground();
@@ -46,6 +43,12 @@ for (let r = 0; r < CONFIG.MAX_ATTEMPTS; r++) {
   gridEl.appendChild(row);
 }
 highlightActiveRow();
+
+// Set Briefing Message
+const briefText = document.querySelector('.brief-text');
+if (briefText && CONFIG.HINT_MESSAGE) {
+  briefText.innerHTML = `${CONFIG.HINT_MESSAGE}<br/><br/>Decode it to prove we're in sync.`;
+}
 
 // Build Keyboard
 const kbLayout = [

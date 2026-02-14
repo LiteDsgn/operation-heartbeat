@@ -34,7 +34,7 @@
 
 .brief-text {
   font-family: 'Cormorant Garamond', serif;
-  font-size: 1rem;
+  font-size: 1.15rem;
   font-style: italic;
   line-height: 1.7;
   color: var(--cream-dim);
@@ -306,31 +306,45 @@
 }
 
 .hint-btn {
-  font-size: 0.45rem;
-  letter-spacing: 0.2em;
+  font-family: 'DM Mono', monospace;
+  font-size: 0.65rem;
+  letter-spacing: 0.15em;
   text-transform: uppercase;
-  color: rgba(201, 169, 110, 0.2);
-  transition: color 0.3s ease;
+  color: rgba(201, 169, 110, 0.4);
+  transition: all 0.3s ease;
+  background: rgba(201, 169, 110, 0.05);
+  padding: 0.5rem 0.8rem;
+  border-radius: 2px;
+  border: 1px solid rgba(201, 169, 110, 0.1);
+  cursor: pointer;
 }
 
-.hint-btn:hover { color: rgba(201, 169, 110, 0.5); }
+.hint-btn:hover { 
+  color: var(--gold-light);
+  background: rgba(201, 169, 110, 0.1);
+  border-color: rgba(201, 169, 110, 0.3);
+}
 
-.hint-pips { display: flex; gap: 4px; }
+.hint-pips { display: flex; gap: 6px; }
 
 .hint-pip {
-  width: 5px;
-  height: 5px;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
   background: rgba(201, 169, 110, 0.12);
+  border: 1px solid rgba(201, 169, 110, 0.1);
 }
 
 .feedback {
-  margin-top: 0.75rem;
-  font-size: 0.55rem;
-  letter-spacing: 0.15em;
+  margin-top: 1.25rem;
+  font-size: 1.15rem;
+  line-height: 1.6;
   text-align: center;
-  min-height: 1.2em;
+  min-height: 2.4em;
   transition: all 0.3s ease;
+  padding: 1rem;
+  border-radius: 4px;
+  background: rgba(201, 169, 110, 0.03);
 }
 
 .feedback.error { color: var(--rose); }

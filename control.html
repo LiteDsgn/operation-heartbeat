@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mission Control — Operation: Heartbeat</title>
+  <link rel="stylesheet" href="src/css/main.css">
+  <link rel="stylesheet" href="src/css/pages/control.css">
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+</head>
+<body>
+
+  <div class="control-container">
+    <header class="control-header">
+      <div class="header-content">
+        <h1>Mission Control</h1>
+        <p>System Configuration & Level Parameters</p>
+      </div>
+      <div class="header-actions">
+        <button id="resetBtn" class="btn-secondary">Reset to Default</button>
+        <button id="saveBtn" class="btn-primary">Save Changes</button>
+      </div>
+    </header>
+
+    <main class="control-main">
+      
+      <!-- Level 1 Config -->
+      <section class="config-card">
+        <div class="card-header">
+          <h2>Level 01: Origin Story</h2>
+          <span class="badge">Visual Puzzle</span>
+        </div>
+        <div class="card-body">
+          <div class="form-group">
+            <label>Puzzle Image URL</label>
+            <input type="text" id="l1_image" class="control-input">
+            <small>Path to the image used for the sliding puzzle.</small>
+          </div>
+          
+          <div class="form-group">
+            <label>Correct Answer(s)</label>
+            <input type="text" id="l1_answers" class="control-input">
+            <small>Comma-separated list of accepted location names (case-insensitive).</small>
+          </div>
+
+          <div class="form-group">
+            <label>Hints (One per line)</label>
+            <textarea id="l1_hints" class="control-textarea" rows="4"></textarea>
+            <small>Hints shown to the user sequentially.</small>
+          </div>
+        </div>
+      </section>
+
+      <!-- Level 2 Config -->
+      <section class="config-card">
+        <div class="card-header">
+          <h2>Level 02: The Sync Test</h2>
+          <span class="badge">Wordle</span>
+        </div>
+        <div class="card-body">
+          <div class="form-group">
+            <label>Secret Word</label>
+            <input type="text" id="l2_word" class="control-input" style="text-transform: uppercase;">
+            <small>The 6-letter word the user must guess.</small>
+          </div>
+
+          <div class="form-group">
+            <label>Hint Message</label>
+            <input type="text" id="l2_hint" class="control-input">
+            <small>Context/clue shown in the sidebar briefing.</small>
+          </div>
+
+          <div class="form-group">
+            <label>Max Attempts</label>
+            <input type="number" id="l2_attempts" class="control-input" min="1" max="10">
+          </div>
+        </div>
+      </section>
+
+      <!-- Level 3 Config -->
+      <section class="config-card">
+        <div class="card-header">
+          <h2>Level 03: The Master Key</h2>
+          <span class="badge">Cipher</span>
+        </div>
+        <div class="card-body">
+          <div class="form-group">
+            <label>Secret Word</label>
+            <input type="text" id="l3_word" class="control-input" style="text-transform: uppercase;">
+            <small>The final password. Ensure letters exist in the cipher map.</small>
+          </div>
+
+          <div class="form-group">
+            <label>Max Attempts</label>
+            <input type="number" id="l3_attempts" class="control-input" min="1" max="10">
+          </div>
+        </div>
+      </section>
+
+      <!-- Finale Config -->
+      <section class="config-card">
+        <div class="card-header">
+          <h2>Finale: Mission Complete</h2>
+          <span class="badge">Celebration</span>
+        </div>
+        <div class="card-body">
+          <div class="form-group">
+            <label>Love Letter Lines (One per line)</label>
+            <textarea id="f_letter" class="control-textarea" rows="8"></textarea>
+            <small>Use {rose}text{/rose} for red highlight and {hl}text{/hl} for standard highlight.</small>
+          </div>
+
+          <div class="form-group">
+            <label>Agenda Details</label>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+              <div>
+                <label>Event Title</label>
+                <input type="text" id="f_title" class="control-input" placeholder="Valentine's Evening...">
+              </div>
+              <div>
+                <label>Pass ID</label>
+                <input type="text" id="f_pass" class="control-input" placeholder="OP-HB-2026">
+              </div>
+              <div>
+                <label>Time</label>
+                <input type="text" id="f_time" class="control-input" placeholder="7:00 PM">
+              </div>
+              <div>
+                <label>Location</label>
+                <input type="text" id="f_loc" class="control-input" placeholder="Restaurant Name">
+              </div>
+              <div>
+                <label>Dress Code</label>
+                <input type="text" id="f_dress" class="control-input" placeholder="Elegant...">
+              </div>
+              <div>
+                <label>Objective</label>
+                <input type="text" id="f_obj" class="control-input" placeholder="Dinner...">
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Export Section -->
+      <section class="config-card">
+        <div class="card-header">
+          <h2>Developer Export</h2>
+          <span class="badge">JSON</span>
+        </div>
+        <div class="card-body">
+          <p class="desc">Copy this configuration to send to the developer for permanent updates.</p>
+          <textarea id="exportJson" class="control-textarea code-font" rows="6" readonly></textarea>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <div id="toast" class="toast">Configuration Saved</div>
+
+  <script type="module" src="src/js/pages/control.js"></script>
+</body>
+</html>

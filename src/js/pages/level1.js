@@ -2,17 +2,10 @@ import { initBackground } from '../components/background.js';
 import { initTopbar } from '../components/topbar.js';
 import { initFooter } from '../components/footer.js';
 import { select, selectAll } from '../utils.js';
+import { getGameConfig } from '../game-config.js';
 
 // Configuration
-const CONFIG = {
-  IMAGE_URL: 'src/assets/puzzle-level.webp',
-  CORRECT_ANSWERS: ['chefvys'],
-  HINTS: [
-    'Think back to where we had our very first dinner together...',
-    'It was a warm evening, and the lights were golden...',
-    'The name has [X] letters...',
-  ]
-};
+const CONFIG = getGameConfig().level1;
 
 // Init Shared
 initBackground();

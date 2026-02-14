@@ -16,7 +16,7 @@ const messages = [
   { text: "that every firewall I'd ever built", pause: 100 },
   { text: "didn't stand a chance.\"", pause: 800 },
   { text: "", pause: 400 },
-  { text: "— Agent [Your Name], Personal Log", pause: 0, highlight: true },
+  { text: "— Agent Henry, Personal Log", pause: 0, highlight: true },
 ];
 
 const messageEl = select('#typedMessage');
@@ -33,7 +33,8 @@ const MUGSHOT_IMAGES = [
   'src/assets/mugshot-2.webp',
   'src/assets/mugshot-3.webp',
   'src/assets/mugshot-4.webp',
-  'src/assets/mugshot-5.webp'
+  'src/assets/mugshot-5.webp',
+  'src/assets/mugshot-6.webp'
 ];
 
 function initMugshotAnimation() {

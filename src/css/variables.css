@@ -17,8 +17,8 @@
 
   /* Palette: Cream/Text */
   --cream: #f0e6d6;
-  --cream-dim: rgba(240, 230, 214, 0.6);
-  --cream-faint: rgba(240, 230, 214, 0.15);
+  --cream-dim: rgba(240, 230, 214, 0.75);
+  --cream-faint: rgba(240, 230, 214, 0.25);
 
   /* Status */
   --success: #7ab87a;
