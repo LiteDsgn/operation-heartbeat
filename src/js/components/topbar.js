@@ -41,4 +41,13 @@ export function initTopbar({ title, currentLevel, metaText }) {
   `;
 
   container.innerHTML = html;
+
+  // Add navigation to home
+  const topbarLeft = container.querySelector('.topbar-left');
+  if (topbarLeft) {
+    topbarLeft.style.cursor = 'pointer';
+    topbarLeft.addEventListener('click', () => {
+      window.location.href = 'index.html';
+    });
+  }
 }
