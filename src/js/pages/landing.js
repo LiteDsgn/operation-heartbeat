@@ -50,40 +50,63 @@ const MUGSHOT_IMAGES = [
 
 function initMugshotAnimation() {
   const container = select('#agentMugshot');
-  // Create image elements
+  container.classList.add('loading'); // Start with skeleton state
+  
+  let loadedCount = 0;
+  const images = [];
+
+  // Create image elements but wait for load
   MUGSHOT_IMAGES.forEach((src, index) => {
     const img = document.createElement('img');
     img.src = src;
     img.alt = 'Subject Identity';
-    if (index === 0) img.classList.add('active');
+    
+    img.onload = () => {
+      loadedCount++;
+      // Once first image loads, show it and remove skeleton
+      if (loadedCount === 1) {
+        container.classList.remove('loading');
+        const placeholder = container.querySelector('.placeholder-icon');
+        if (placeholder) placeholder.style.display = 'none';
+        img.classList.add('active');
+      }
+      // Start animation only after enough images are ready
+      if (loadedCount === MUGSHOT_IMAGES.length) {
+        setTimeout(startLoop, 1000);
+      }
+    };
+
     container.appendChild(img);
+    images.push(img);
   });
 
-  // Remove placeholder if images load (optional logic, kept simple here)
-  const placeholder = container.querySelector('.placeholder-icon');
-  if (placeholder) placeholder.style.display = 'none';
-
-  // Animation Loop
   let currentIndex = 0;
-  const images = container.querySelectorAll('img');
   
-  // Glitchy interval between 100ms and 800ms
-  function nextFrame() {
-    images[currentIndex].classList.remove('active');
-    
-    // Randomize next index slightly for chaotic effect, or sequential
-    // Let's do semi-random sequential to ensure all get seen
-    currentIndex = (currentIndex + 1) % images.length;
-    
-    images[currentIndex].classList.add('active');
+  function startLoop() {
+    // Animation Loop
+    function nextFrame() {
+      // Remove active class from current
+      images[currentIndex].classList.remove('active');
+      
+      // Pick next index (semi-random sequential)
+      currentIndex = (currentIndex + 1) % images.length;
+      
+      // Add active class to next
+      images[currentIndex].classList.add('active');
 
-    // Random timing for "glitch" feel
-    const delay = Math.random() > 0.8 ? 800 : Math.random() * 200 + 100;
-    setTimeout(nextFrame, delay);
+      // Add glitch effect overlay occasionally
+      if (Math.random() > 0.7) {
+        container.classList.add('glitch');
+        setTimeout(() => container.classList.remove('glitch'), 200);
+      }
+
+      // Random timing for "glitch" feel (smoother range)
+      const delay = Math.random() > 0.8 ? 1200 : Math.random() * 400 + 600;
+      setTimeout(nextFrame, delay);
+    }
+    
+    nextFrame();
   }
-
-  // Start after slight delay
-  setTimeout(nextFrame, 1000);
 }
 
 // Start typing with cinematic delay

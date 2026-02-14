@@ -128,7 +128,13 @@ function typeNext() {
   const seg = allSegments[segIdx];
 
   if (seg.type === 'break' || seg.type === 'newline') {
-    outputHTML += '<br/>';
+    if (seg.type === 'break') {
+      // Quarter-height break for even tighter spacing
+      outputHTML += '<div style="height: 0.4em;"></div>';
+    } else {
+      outputHTML += '<br/>';
+    }
+    
     letterEl.innerHTML = outputHTML + '<span class="cursor-blink"></span>';
     segIdx++;
     setTimeout(typeNext, seg.type === 'break' ? 300 : 100);
