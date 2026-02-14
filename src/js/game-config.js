@@ -15,12 +15,12 @@ export const DEFAULT_CONFIG = {
     ]
   },
   level2: {
-    SECRET_WORD: 'ADORED',
-    MAX_ATTEMPTS: 5,
+    SECRET_WORD: 'BORING',
+    MAX_ATTEMPTS: 6,
     WORD_LENGTH: 6,
-    HINT_MESSAGE: "A six-letter word describing how I feel about you...",
-    CIPHER_PRE: '"We always end up watching the most',
-    CIPHER_POST: 'movies."'
+    HINT_MESSAGE: "What kind of Sunday movies do we like to watch? LOL",
+    CIPHER_PRE: "We always end up watching the most",
+    CIPHER_POST: "movies."
   },
   level3: {
     SECRET_WORD: 'FOREVER',
@@ -33,7 +33,6 @@ export const DEFAULT_CONFIG = {
       R: { symbol: '✿', name: 'Flower' },
       E: { symbol: '☀', name: 'Sun' },
       V: { symbol: '❋', name: 'Snowflake' },
-      // Fallbacks for common letters if word changes
       A: { symbol: '∆', name: 'Triangle' },
       B: { symbol: 'β', name: 'Beta' },
       C: { symbol: '©', name: 'Copyright' },
@@ -76,9 +75,9 @@ export const DEFAULT_CONFIG = {
     AGENDA: {
       TITLE: "Valentine's Evening, 2026",
       PASS_ID: "PLZ-SY-2026",
-      TIME: "8:00 PM",
-      LOCATION: "Our Bedroom. Hahaha!",
-      DRESS_CODE: "Elegant Evening",
+      TIME: "8:30 PM",
+      LOCATION: "Our Bedroom Floor. Haha!",
+      DRESS_CODE: "House Cloth",
       OBJECTIVE: "A dinner worthy of us"
     }
   }
