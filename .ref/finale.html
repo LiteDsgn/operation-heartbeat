@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Operation: Heartbeat — Mission Complete</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet"/>
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --gold: #c9a96e;
+    --gold-light: #e4cc97;
+    --gold-pale: #f5e6c8;
+    --rose: #c47a7a;
+    --rose-soft: #d4a0a0;
+    --rose-blush: #e8c4c4;
+    --bg-deep: #0c0a09;
+    --bg-warm: #141110;
+    --bg-card: #1a1614;
+    --cream: #f0e6d6;
+    --cream-dim: rgba(240, 230, 214, 0.6);
+    --cream-faint: rgba(240, 230, 214, 0.15);
+    --success: #7ab87a;
+  }
+
+  body {
+    font-family: 'DM Mono', monospace;
+    background: var(--bg-deep);
+    color: var(--cream);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── Ambient ── */
+  .bg-radial {
+    position: fixed; inset: 0;
+    background:
+      radial-gradient(ellipse 60% 50% at 30% 20%, rgba(201,169,110,0.07) 0%, transparent 70%),
+      radial-gradient(ellipse 50% 60% at 75% 80%, rgba(196,122,122,0.06) 0%, transparent 70%),
+      radial-gradient(ellipse 40% 40% at 50% 50%, rgba(201,169,110,0.04) 0%, transparent 50%);
+    pointer-events: none; z-index: 0;
+  }
+  .grain {
+    position: fixed; inset: 0; opacity: 0.03; pointer-events: none; z-index: 1;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-repeat: repeat; background-size: 150px;
+  }
+  .scanline {
+    position: fixed; inset: 0;
+    background: repeating-linear-gradient(0deg, transparent, transparent 3px, rgba(201,169,110,0.01) 3px, rgba(201,169,110,0.01) 4px);
+    pointer-events: none; z-index: 2;
+  }
+
+  /* ── Falling Hearts ── */
+  .hearts-layer {
+    position: fixed; inset: 0; overflow: hidden;
+    pointer-events: none; z-index: 3;
+    opacity: 0;
+    transition: opacity 2s ease;
+  }
+  .hearts-layer.active { opacity: 1; }
+  .falling-heart {
+    position: absolute; top: -40px;
+    color: var(--rose-soft);
+    font-size: 1rem;
+    opacity: 0;
+    animation: heartFall linear infinite;
+  }
+  @keyframes heartFall {
+    0% { transform: translateY(-40px) rotate(0deg); opacity: 0; }
+    5% { opacity: 0.5; }
+    90% { opacity: 0.3; }
+    100% { transform: translateY(105vh) rotate(360deg); opacity: 0; }
+  }
+
+  /* ── Top Bar ── */
+  .topbar {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 1.25rem 2rem;
+    border-bottom: 1px solid rgba(201,169,110,0.12);
+    backdrop-filter: blur(12px);
+    background: rgba(12,10,9,0.6);
+    position: sticky; top: 0; z-index: 50;
+  }
+  .topbar-left { display: flex; align-items: center; gap: 0.75rem; }
+  .topbar-icon {
+    width: 36px; height: 36px; border: 1px solid var(--gold); border-radius: 50%;
+    display: flex; align-items: center; justify-content: center; position: relative;
+  }
+  .topbar-icon .material-icons { font-size: 16px; color: var(--rose); }
+  .topbar-icon::after {
+    content: ''; position: absolute; inset: -3px;
+    border: 1px solid rgba(196,122,122,0.3); border-radius: 50%;
+    animation: pulse-ring 2s ease-in-out infinite;
+  }
+  @keyframes pulse-ring {
+    0%, 100% { opacity: 0; transform: scale(0.95); }
+    50% { opacity: 1; transform: scale(1.05); }
+  }
+  .topbar-label {
+    font-size: 0.6rem; letter-spacing: 0.35em; text-transform: uppercase;
+    color: var(--gold); font-weight: 500;
+  }
+  .topbar-right { display: flex; align-items: center; gap: 2rem; }
+  .level-indicator { display: flex; align-items: center; gap: 0.5rem; }
+  .level-pip {
+    width: 20px; height: 3px; border-radius: 2px;
+    background: var(--success);
+  }
+  .level-pip.active {
+    background: var(--rose);
+    box-shadow: 0 0 8px rgba(196,122,122,0.4);
+  }
+  .topbar-meta {
+    font-size: 0.5rem; letter-spacing: 0.2em; text-transform: uppercase;
+    color: rgba(201,169,110,0.3);
+  }
+  .topbar-badge {
+    font-size: 0.45rem; letter-spacing: 0.3em; text-transform: uppercase;
+    color: var(--success); border: 1px solid rgba(122,184,122,0.25);
+    padding: 0.2rem 0.6rem; border-radius: 1px;
+  }
+
+  /* ── Page ── */
+  .page { position: relative; z-index: 10; min-height: 100vh; }
+
+  .main {
+    max-width: 680px; margin: 0 auto;
+    padding: 3rem 2rem 4rem;
+    display: flex; flex-direction: column;
+    align-items: center; gap: 3rem;
+  }
+
+  /* ── Heartbeat SVG ── */
+  .heartbeat-line {
+    width: 100%; max-width: 500px; height: 30px;
+    overflow: hidden; opacity: 0.25;
+  }
+  .heartbeat-svg {
+    width: 200%; height: 100%;
+    animation: hb-scroll 3.5s linear infinite;
+  }
+  @keyframes hb-scroll {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+
+  /* ── Letter Area ── */
+  .letter-area {
+    width: 100%; text-align: center;
+  }
+  .letter-from {
+    font-size: 0.45rem; letter-spacing: 0.4em; text-transform: uppercase;
+    color: rgba(201,169,110,0.3); margin-bottom: 2rem;
+  }
+  .letter-body {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.25rem; font-weight: 300; font-style: italic;
+    line-height: 2; color: var(--cream-dim);
+    text-align: left;
+    min-height: 200px;
+  }
+  .letter-body .hl { color: var(--gold-light); font-style: normal; font-weight: 500; }
+  .letter-body .hl-rose { color: var(--rose-soft); font-style: normal; font-weight: 500; }
+  .cursor-blink {
+    display: inline-block; width: 1px; height: 1.1em;
+    background: var(--gold); margin-left: 2px; vertical-align: text-bottom;
+    animation: cblink 0.9s ease-in-out infinite;
+  }
+  @keyframes cblink { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
+
+  /* ── The Big Question ── */
+  .question-area {
+    text-align: center; width: 100%;
+    opacity: 0; transform: translateY(20px);
+    transition: all 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+    pointer-events: none;
+  }
+  .question-area.visible {
+    opacity: 1; transform: translateY(0); pointer-events: all;
+  }
+  .question-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 3.5rem; font-weight: 300;
+    line-height: 1.2; color: var(--cream);
+    margin-bottom: 0.25rem;
+    letter-spacing: -0.01em;
+  }
+  .question-text .valentine {
+    display: block;
+    font-weight: 600; font-style: italic;
+    color: var(--rose-soft);
+    font-size: 4.5rem;
+    letter-spacing: 0.05em;
+    text-shadow: 0 0 40px rgba(196,122,122,0.2);
+  }
+
+  /* Buttons */
+  .btn-area {
+    display: flex; align-items: center; justify-content: center;
+    gap: 2rem; margin-top: 2.5rem;
+    position: relative;
+    min-height: 80px;
+  }
+  .yes-btn {
+    padding: 1.2rem 3.5rem;
+    background: linear-gradient(135deg, var(--gold) 0%, var(--rose) 100%);
+    border: none; border-radius: 2px;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.6rem; font-weight: 600;
+    color: var(--bg-deep);
+    cursor: pointer;
+    letter-spacing: 0.1em;
+    transition: all 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    display: flex; align-items: center; gap: 0.6rem;
+    box-shadow: 0 0 30px rgba(201,169,110,0.15);
+  }
+  .yes-btn:hover {
+    transform: scale(1.06);
+    box-shadow: 0 0 60px rgba(201,169,110,0.3);
+    letter-spacing: 0.15em;
+  }
+  .yes-btn .material-icons { font-size: 20px; }
+
+  .no-btn {
+    padding: 0.4rem 0.8rem;
+    background: none;
+    border: 1px solid rgba(201,169,110,0.1);
+    border-radius: 1px;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.45rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: rgba(201,169,110,0.2);
+    cursor: pointer;
+    transition: all 0.3s ease;
+    position: absolute;
+    white-space: nowrap;
+  }
+  .no-btn:hover {
+    color: rgba(196,122,122,0.4);
+    border-color: rgba(196,122,122,0.2);
+  }
+
+  /* ── Agenda Card ── */
+  .agenda-section {
+    width: 100%;
+    opacity: 0; transform: translateY(20px);
+    transition: all 1s cubic-bezier(0.22, 1, 0.36, 1);
+    pointer-events: none;
+  }
+  .agenda-section.visible {
+    opacity: 1; transform: translateY(0); pointer-events: all;
+  }
+  .agenda-card {
+    border: 1px solid rgba(201,169,110,0.18);
+    background: linear-gradient(170deg, rgba(26,22,20,0.95) 0%, rgba(20,17,16,0.98) 100%);
+    border-radius: 2px; position: relative; overflow: hidden;
+  }
+  .agenda-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent); opacity: 0.6;
+  }
+  .agenda-card::after {
+    content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, transparent, var(--rose), var(--gold), transparent); opacity: 0.3;
+  }
+
+  .agenda-header {
+    padding: 1.5rem 2rem 1rem;
+    display: flex; justify-content: space-between; align-items: flex-start;
+    border-bottom: 1px solid rgba(201,169,110,0.08);
+  }
+  .agenda-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.5rem; font-weight: 400; color: var(--cream);
+    letter-spacing: 0.02em;
+  }
+  .agenda-title-sub {
+    font-size: 0.45rem; letter-spacing: 0.35em; text-transform: uppercase;
+    color: var(--rose); margin-top: 0.25rem; font-style: italic;
+  }
+  .agenda-pass {
+    display: flex; align-items: center; gap: 0.75rem;
+    border: 1px solid rgba(201,169,110,0.1);
+    background: rgba(201,169,110,0.03);
+    padding: 0.6rem 0.9rem; border-radius: 2px;
+  }
+  .agenda-pass .material-icons { font-size: 24px; color: rgba(201,169,110,0.3); }
+  .agenda-pass-id {
+    font-size: 0.45rem; letter-spacing: 0.15em;
+    color: rgba(201,169,110,0.35); line-height: 1.5;
+  }
+  .agenda-pass-val {
+    font-size: 0.6rem; color: var(--cream-dim); letter-spacing: 0.1em;
+  }
+
+  .agenda-body {
+    padding: 1.75rem 2rem;
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 1.75rem;
+  }
+  .agenda-item { display: flex; gap: 1rem; }
+  .agenda-icon-wrap {
+    width: 40px; height: 40px; flex-shrink: 0;
+    border: 1px solid rgba(201,169,110,0.12);
+    background: rgba(201,169,110,0.03);
+    border-radius: 2px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .agenda-icon-wrap .material-icons {
+    font-size: 18px; color: var(--gold);
+  }
+  .agenda-item-label {
+    font-size: 0.4rem; letter-spacing: 0.35em; text-transform: uppercase;
+    color: rgba(201,169,110,0.35); margin-bottom: 0.3rem;
+  }
+  .agenda-item-value {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.05rem; font-weight: 400; color: var(--cream);
+    line-height: 1.4;
+  }
+
+  .agenda-footer {
+    padding: 1.25rem 2rem;
+    border-top: 1px solid rgba(201,169,110,0.08);
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 1rem;
+  }
+  .agenda-cta {
+    padding: 0.75rem 1.5rem;
+    background: transparent; border: 1px solid var(--gold);
+    color: var(--gold); font-family: 'DM Mono', monospace;
+    font-size: 0.55rem; letter-spacing: 0.3em; text-transform: uppercase;
+    cursor: pointer; border-radius: 1px;
+    transition: all 0.4s ease;
+    display: flex; align-items: center; gap: 0.5rem;
+  }
+  .agenda-cta:hover {
+    background: var(--gold); color: var(--bg-deep);
+    box-shadow: 0 0 20px rgba(201,169,110,0.15);
+  }
+  .agenda-cta .material-icons { font-size: 13px; }
+  .agenda-note {
+    font-size: 0.45rem; letter-spacing: 0.15em;
+    color: rgba(201,169,110,0.2);
+    display: flex; align-items: center; gap: 0.4rem;
+  }
+  .agenda-note .material-icons { font-size: 11px; }
+
+  /* ── Final Sign-off ── */
+  .signoff {
+    text-align: center; padding-top: 1rem;
+    opacity: 0; transform: translateY(10px);
+    transition: all 1s ease;
+  }
+  .signoff.visible { opacity: 1; transform: translateY(0); }
+  .signoff-quote {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.1rem; font-style: italic; font-weight: 300;
+    color: var(--cream-dim); line-height: 1.6;
+  }
+  .signoff-quote .name { color: var(--rose-soft); font-style: normal; font-weight: 500; }
+  .signoff-end {
+    font-size: 0.4rem; letter-spacing: 0.5em; text-transform: uppercase;
+    color: rgba(201,169,110,0.15); margin-top: 1.5rem;
+  }
+
+  /* ── Celebration Overlay ── */
+  .celebration {
+    position: fixed; inset: 0; z-index: 200;
+    background: rgba(12,10,9,0.95);
+    backdrop-filter: blur(30px);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 1.5rem;
+    opacity: 0; pointer-events: none;
+    transition: opacity 1s ease;
+  }
+  .celebration.visible { opacity: 1; pointer-events: all; }
+  .celeb-heart {
+    font-size: 4rem; color: var(--rose);
+    animation: heartPulse 1s ease-in-out infinite;
+  }
+  @keyframes heartPulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.15); }
+  }
+  .celeb-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2.5rem; font-weight: 300; font-style: italic;
+    color: var(--gold-light); text-align: center;
+    line-height: 1.4; letter-spacing: 0.02em;
+  }
+  .celeb-sub {
+    font-size: 0.55rem; letter-spacing: 0.25em; text-transform: uppercase;
+    color: var(--cream-dim);
+  }
+  .celeb-dismiss {
+    margin-top: 1rem; padding: 0.75rem 2rem;
+    background: none; border: 1px solid rgba(201,169,110,0.2);
+    color: var(--gold); font-family: 'DM Mono', monospace;
+    font-size: 0.5rem; letter-spacing: 0.3em; text-transform: uppercase;
+    cursor: pointer; border-radius: 1px; transition: all 0.4s ease;
+  }
+  .celeb-dismiss:hover {
+    background: rgba(201,169,110,0.1);
+    border-color: rgba(201,169,110,0.4);
+  }
+
+  /* ── Watermark ── */
+  .watermark {
+    position: fixed; bottom: -20px; right: -10px;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 8rem; font-weight: 300;
+    color: rgba(201,169,110,0.025); pointer-events: none;
+    z-index: 3; line-height: 1;
+  }
+
+  /* ── Corner ── */
+  .corner { position: fixed; width: 50px; height: 50px; opacity: 0.1; pointer-events: none; z-index: 5; }
+  .corner-tl { top: 70px; left: 16px; }
+  .corner-br { bottom: 16px; right: 16px; transform: scale(-1); }
+  .corner svg { width: 100%; height: 100%; }
+
+  /* ── Footer ── */
+  .footer {
+    padding: 1rem 2rem;
+    border-top: 1px solid rgba(201,169,110,0.08);
+    display: flex; justify-content: center; align-items: center;
+    font-size: 0.4rem; letter-spacing: 0.4em; text-transform: uppercase;
+    color: rgba(201,169,110,0.12); z-index: 10;
+  }
+
+  /* ── Responsive ── */
+  @media (max-width: 640px) {
+    .main { padding: 2rem 1.25rem 3rem; gap: 2.5rem; }
+    .question-text { font-size: 2.5rem; }
+    .question-text .valentine { font-size: 3.2rem; }
+    .agenda-body { grid-template-columns: 1fr; gap: 1.25rem; }
+    .agenda-header { flex-direction: column; gap: 0.75rem; }
+    .topbar-meta, .topbar-badge { display: none; }
+    .watermark { font-size: 5rem; }
+    .letter-body { font-size: 1.1rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-radial"></div>
+<div class="grain"></div>
+<div class="scanline"></div>
+
+<!-- Falling Hearts (activated on YES) -->
+<div class="hearts-layer" id="heartsLayer"></div>
+
+<div class="corner corner-tl"><svg viewBox="0 0 60 60" fill="none" stroke="rgba(201,169,110,0.6)" stroke-width="0.5"><path d="M0 40 L0 0 L40 0"/><circle cx="0" cy="0" r="2"/></svg></div>
+<div class="corner corner-br"><svg viewBox="0 0 60 60" fill="none" stroke="rgba(196,122,122,0.4)" stroke-width="0.5"><path d="M0 40 L0 0 L40 0"/><circle cx="0" cy="0" r="2"/></svg></div>
+<div class="watermark">02.14</div>
+
+<div class="page">
+  <!-- Top Bar -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="topbar-icon">
+        <span class="material-icons">favorite</span>
+      </div>
+      <span class="topbar-label">Operation: Heartbeat</span>
+    </div>
+    <div class="topbar-right">
+      <div class="level-indicator">
+        <div class="level-pip"></div>
+        <div class="level-pip"></div>
+        <div class="level-pip"></div>
+        <div class="level-pip active"></div>
+      </div>
+      <div class="topbar-badge">All Firewalls Cleared</div>
+      <div class="topbar-meta">Final Extraction</div>
+    </div>
+  </header>
+
+  <main class="main">
+
+    <!-- Heartbeat Line -->
+    <div class="heartbeat-line">
+      <svg class="heartbeat-svg" viewBox="0 0 800 30" fill="none" stroke-width="0.8">
+        <polyline points="0,15 60,15 80,15 90,5 100,25 110,10 120,20 130,15 200,15 260,15 280,15 290,5 300,25 310,10 320,20 330,15 400,15 460,15 480,15 490,5 500,25 510,10 520,20 530,15 600,15 660,15 680,15 690,5 700,25 710,10 720,20 730,15 800,15" stroke="rgba(196,122,122,0.5)"/>
+      </svg>
+    </div>
+
+    <!-- Typed Love Letter -->
+    <div class="letter-area">
+      <div class="letter-from">Encrypted Personal Log — Eyes Only</div>
+      <div class="letter-body" id="letterBody"></div>
+    </div>
+
+    <!-- The Big Question (hidden until letter finishes) -->
+    <div class="question-area" id="questionArea">
+      <div class="question-text">
+        Will you be my
+        <span class="valentine">Valentine?</span>
+      </div>
+      <div class="btn-area">
+        <button class="yes-btn" id="yesBtn" onclick="onYes()">
+          <span class="material-icons">favorite</span>
+          Yes
+        </button>
+        <button class="no-btn" id="noBtn">No (not recommended)</button>
+      </div>
+    </div>
+
+    <!-- Agenda Card (hidden until YES) -->
+    <div class="agenda-section" id="agendaSection">
+      <div class="agenda-card">
+        <div class="agenda-header">
+          <div>
+            <div class="agenda-title">Valentine's Evening, 2026</div>
+            <div class="agenda-title-sub">Classification: For Your Eyes Only</div>
+          </div>
+          <div class="agenda-pass">
+            <span class="material-icons">qr_code_2</span>
+            <div>
+              <div class="agenda-pass-id">Pass ID</div>
+              <div class="agenda-pass-val">OP-HB-2026</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="agenda-body">
+          <!-- CUSTOMIZE THESE 4 ITEMS -->
+          <div class="agenda-item">
+            <div class="agenda-icon-wrap"><span class="material-icons">schedule</span></div>
+            <div>
+              <div class="agenda-item-label">Rendezvous Time</div>
+              <div class="agenda-item-value">7:00 PM</div>
+            </div>
+          </div>
+          <div class="agenda-item">
+            <div class="agenda-icon-wrap"><span class="material-icons">location_on</span></div>
+            <div>
+              <div class="agenda-item-label">Coordinates</div>
+              <div class="agenda-item-value">[Restaurant Name]</div>
+            </div>
+          </div>
+          <div class="agenda-item">
+            <div class="agenda-icon-wrap"><span class="material-icons">checkroom</span></div>
+            <div>
+              <div class="agenda-item-label">Dress Code</div>
+              <div class="agenda-item-value">Elegant Evening</div>
+            </div>
+          </div>
+          <div class="agenda-item">
+            <div class="agenda-icon-wrap"><span class="material-icons">restaurant</span></div>
+            <div>
+              <div class="agenda-item-label">Mission Objective</div>
+              <div class="agenda-item-value">A dinner worthy of us</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="agenda-footer">
+          <button class="agenda-cta">
+            <span class="material-icons">confirmation_number</span>
+            Save the Date
+          </button>
+          <div class="agenda-note">
+            <span class="material-icons">info</span>
+            Further intel will be transmitted to your secure line.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sign Off -->
+    <div class="signoff" id="signoff">
+      <p class="signoff-quote">
+        "Agent <span class="name">[Wife's Name]</span>,
+        you have successfully and permanently captured my heart."
+      </p>
+      <p class="signoff-end">Terminal Session Complete &middot; End of Operation Heartbeat</p>
+    </div>
+
+  </main>
+
+  <footer class="footer">
+    Operation: Heartbeat &middot; February 14, 2026 &middot; Encrypted with Love
+  </footer>
+</div>
+
+<!-- Celebration Overlay (on YES) -->
+<div class="celebration" id="celebration">
+  <div class="celeb-heart"><span class="material-icons" style="font-size: inherit;">favorite</span></div>
+  <div class="celeb-text">
+    Mission accomplished.<br/>
+    I love you, <em style="color: var(--rose-soft);">[Wife's Name]</em>.
+  </div>
+  <div class="celeb-sub">See you tonight, agent.</div>
+  <button class="celeb-dismiss" onclick="dismissCelebration()">View the Details</button>
+</div>
+
+<script>
+  // ═══════════════════════════════════════
+  //  CONFIGURATION
+  // ═══════════════════════════════════════
+  //  Customize the love letter lines below.
+  //  Use {hl} and {/hl} for gold highlights.
+  //  Use {rose} and {/rose} for rose highlights.
+
+  const LETTER_LINES = [
+    "My love,",
+    "",
+    "If you're reading this, you've broken through every firewall",
+    "I could build — which, honestly, doesn't surprise me.",
+    "You've been breaking through my defenses since the day we met.",
+    "",
+    "You are my {rose}favorite person{/rose} in every room,",
+    "my {hl}best friend{/hl} in every storm,",
+    "and the only one I want beside me",
+    "when the mission gets complicated.",
+    "",
+    "Every year with you is better than the last.",
+    "And I have just one question left...",
+  ];
+
+  // ═══════════════════════════════════════
+  //  TYPING ENGINE
+  // ═══════════════════════════════════════
+
+  const letterEl = document.getElementById('letterBody');
+  const questionArea = document.getElementById('questionArea');
+
+  let lineIndex = 0;
+  let charIndex = 0;
+  let builtHTML = '';
+  let insideTag = false;
+
+  // Flatten lines into processable segments
+  function parseLine(line) {
+    // Replace {hl}...{/hl} with spans
+    let parsed = line
+      .replace(/\{hl\}/g, '<span class="hl">')
+      .replace(/\{\/hl\}/g, '</span>')
+      .replace(/\{rose\}/g, '<span class="hl-rose">')
+      .replace(/\{\/rose\}/g, '</span>');
+    return parsed;
+  }
+
+  function getVisibleChars(html) {
+    // Returns an array of { char, pre, post } for each visible character
+    const result = [];
+    let i = 0;
+    let pending = '';
+    while (i < html.length) {
+      if (html[i] === '<') {
+        let tag = '';
+        while (i < html.length && html[i] !== '>') { tag += html[i]; i++; }
+        tag += '>'; i++;
+        pending += tag;
+      } else {
+        result.push({ char: html[i], pre: pending });
+        pending = '';
+        i++;
+      }
+    }
+    // Any trailing tags
+    if (pending && result.length > 0) {
+      result[result.length - 1].post = (result[result.length - 1].post || '') + pending;
+    }
+    return result;
+  }
+
+  let allSegments = [];
+  LETTER_LINES.forEach((line, idx) => {
+    if (line === '') {
+      allSegments.push({ type: 'break' });
+    } else {
+      const parsed = parseLine(line);
+      const chars = getVisibleChars(parsed);
+      allSegments.push({ type: 'line', chars, raw: parsed });
+    }
+    if (idx < LETTER_LINES.length - 1) {
+      allSegments.push({ type: 'newline' });
+    }
+  });
+
+  let segIdx = 0;
+  let segCharIdx = 0;
+  let outputHTML = '';
+
+  function typeNext() {
+    if (segIdx >= allSegments.length) {
+      // Done — remove cursor, show question
+      letterEl.innerHTML = outputHTML;
+      setTimeout(() => questionArea.classList.add('visible'), 600);
+      return;
+    }
+
+    const seg = allSegments[segIdx];
+
+    if (seg.type === 'break') {
+      outputHTML += '<br/>';
+      letterEl.innerHTML = outputHTML + '<span class="cursor-blink"></span>';
+      segIdx++;
+      setTimeout(typeNext, 300);
+      return;
+    }
+
+    if (seg.type === 'newline') {
+      outputHTML += '<br/>';
+      letterEl.innerHTML = outputHTML + '<span class="cursor-blink"></span>';
+      segIdx++;
+      setTimeout(typeNext, 100);
+      return;
+    }
+
+    // type: 'line'
+    if (segCharIdx < seg.chars.length) {
+      const c = seg.chars[segCharIdx];
+      outputHTML += (c.pre || '') + c.char + (c.post || '');
+      letterEl.innerHTML = outputHTML + '<span class="cursor-blink"></span>';
+      segCharIdx++;
+      const ch = c.char;
+      const delay = (ch === ',' || ch === '.' || ch === '—' || ch === '…') ? 90
+                  : (ch === '"' || ch === '?') ? 70 : 30;
+      setTimeout(typeNext, delay);
+    } else {
+      segCharIdx = 0;
+      segIdx++;
+      typeNext();
+    }
+  }
+
+  // Start after brief pause
+  setTimeout(typeNext, 1200);
+
+  // ═══════════════════════════════════════
+  //  RUNAWAY NO BUTTON
+  // ═══════════════════════════════════════
+
+  const noBtn = document.getElementById('noBtn');
+  let noAttempts = 0;
+  const noPhrases = [
+    'No (not recommended)',
+    'Are you sure?',
+    'Really??',
+    'Think again...',
+    'Nope, try again',
+    '...',
+  ];
+
+  noBtn.addEventListener('mouseenter', () => {
+    noAttempts++;
+
+    if (noAttempts <= noPhrases.length) {
+      noBtn.textContent = noPhrases[Math.min(noAttempts, noPhrases.length - 1)];
+    }
+
+    // Progressively shrink
+    const scale = Math.max(0.3, 1 - noAttempts * 0.12);
+    noBtn.style.transform = `scale(${scale})`;
+
+    // Random reposition within btn-area
+    const parent = noBtn.parentElement;
+    const pw = parent.offsetWidth;
+    const ph = parent.offsetHeight;
+    const randX = Math.random() * (pw - 100) - (pw / 2 - 50);
+    const randY = Math.random() * 60 - 30;
+    noBtn.style.transform = `scale(${scale}) translate(${randX}px, ${randY}px)`;
+
+    // After enough attempts, just hide it
+    if (noAttempts >= 6) {
+      noBtn.style.opacity = '0';
+      noBtn.style.pointerEvents = 'none';
+    }
+  });
+
+  // ═══════════════════════════════════════
+  //  YES HANDLER
+  // ═══════════════════════════════════════
+
+  function onYes() {
+    // Show celebration overlay
+    document.getElementById('celebration').classList.add('visible');
+
+    // Start falling hearts
+    startHearts();
+  }
+
+  function dismissCelebration() {
+    document.getElementById('celebration').classList.remove('visible');
+
+    // Show agenda + signoff
+    setTimeout(() => {
+      document.getElementById('agendaSection').classList.add('visible');
+    }, 300);
+    setTimeout(() => {
+      document.getElementById('signoff').classList.add('visible');
+    }, 800);
+
+    // Smooth scroll to agenda
+    setTimeout(() => {
+      document.getElementById('agendaSection').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 600);
+  }
+
+  // ═══════════════════════════════════════
+  //  FALLING HEARTS
+  // ═══════════════════════════════════════
+
+  function startHearts() {
+    const layer = document.getElementById('heartsLayer');
+    layer.classList.add('active');
+
+    const symbols = ['favorite', 'favorite_border'];
+    const colors = [
+      'rgba(196,122,122,0.5)',
+      'rgba(201,169,110,0.3)',
+      'rgba(212,160,160,0.4)',
+      'rgba(232,196,196,0.3)',
+      'rgba(196,122,122,0.25)',
+    ];
+
+    for (let i = 0; i < 30; i++) {
+      const heart = document.createElement('span');
+      heart.className = 'falling-heart material-icons';
+      heart.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+      heart.style.left = Math.random() * 100 + '%';
+      heart.style.color = colors[Math.floor(Math.random() * colors.length)];
+      heart.style.fontSize = (0.6 + Math.random() * 1) + 'rem';
+      heart.style.animationDuration = (8 + Math.random() * 10) + 's';
+      heart.style.animationDelay = (Math.random() * 8) + 's';
+      layer.appendChild(heart);
+    }
+  }
+</script>
+
+</body>
+</html>

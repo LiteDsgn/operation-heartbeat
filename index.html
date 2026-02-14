@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Operation: Heartbeat</title>
+  <link rel="stylesheet" href="src/css/main.css">
+  <link rel="stylesheet" href="src/css/pages/landing.css">
+</head>
+<body>
+
+  <!-- Injected by JS -->
+  <div id="topbar-container"></div>
+
+  <main class="main-container">
+    
+    <!-- Heartbeat Line (Top) -->
+    <div class="heartbeat-container fade-in delay-2">
+      <svg class="heartbeat-svg" viewBox="0 0 800 40" fill="none" stroke="rgba(201,169,110,0.5)" stroke-width="0.8">
+        <polyline points="0,20 60,20 80,20 90,8 100,32 110,14 120,26 130,20 200,20 260,20 280,20 290,8 300,32 310,14 320,26 330,20 400,20 460,20 480,20 490,8 500,32 510,14 520,26 530,20 600,20 660,20 680,20 690,8 700,32 710,14 720,26 730,20 800,20"/>
+      </svg>
+    </div>
+
+    <!-- Dossier Card -->
+    <div class="dossier fade-in delay-3">
+      <div class="dossier-header">
+        <div class="badge-rose">Classified — Eyes Only</div>
+        <div class="text-dim text-xs tracking-wide text-right">
+          File No. 02-14-26<br/>
+          Priority: Absolute
+        </div>
+      </div>
+
+      <div class="dossier-body">
+        <!-- Subject -->
+        <div class="subject-block">
+          <div>
+            <div class="label-gold">Subject Identified</div>
+            <div class="subject-name">Lanre</div>
+          </div>
+          <div class="agent-mugshot" id="agentMugshot">
+            <!-- Images will be injected here via JS -->
+            <span class="material-icons placeholder-icon">person</span>
+          </div>
+        </div>
+
+        <!-- Intel Grid -->
+        <div class="intel-grid">
+          <div class="intel-item">
+            <div class="label-gold-dim">Codename</div>
+            <div class="intel-value text-gold-light">Valentine</div>
+          </div>
+          <div class="intel-item">
+            <div class="label-gold-dim">Threat Level</div>
+            <div class="intel-value text-rose-soft">Dangerously Beautiful</div>
+          </div>
+          <div class="intel-item">
+            <div class="label-gold-dim">Status</div>
+            <div class="intel-value">Captured My Heart</div>
+          </div>
+          <div class="intel-item">
+            <div class="label-gold-dim">Clearance</div>
+            <div class="intel-value text-gold-light">Unlimited</div>
+          </div>
+        </div>
+
+        <!-- Typed Message -->
+        <div class="message-area" id="messageArea">
+          <div class="message-line" id="typedMessage"></div>
+        </div>
+      </div>
+
+      <!-- CTA -->
+      <div class="cta-area">
+        <button class="cta-btn" id="ctaBtn">
+          <span class="btn-text">Initiate Protocol: Heartbeat</span>
+          <span class="material-icons">arrow_forward</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Heartbeat Line (Bottom) -->
+    <div class="heartbeat-container fade-in delay-4 opacity-low">
+      <svg class="heartbeat-svg reverse" viewBox="0 0 800 40" fill="none" stroke="rgba(196,122,122,0.4)" stroke-width="0.8">
+        <polyline points="0,20 60,20 80,20 90,8 100,32 110,14 120,26 130,20 200,20 260,20 280,20 290,8 300,32 310,14 320,26 330,20 400,20 460,20 480,20 490,8 500,32 510,14 520,26 530,20 600,20 660,20 680,20 690,8 700,32 710,14 720,26 730,20 800,20"/>
+      </svg>
+    </div>
+
+  </main>
+
+  <!-- Injected by JS -->
+  <div id="footer-container"></div>
+  <div class="watermark">02.14</div>
+
+  <script type="module" src="src/js/pages/landing.js"></script>
+</body>
+</html>

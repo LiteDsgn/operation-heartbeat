@@ -1,0 +1,28 @@
+.input-wrap {
+  position: relative;
+}
+
+.input-field, .verify-input, .cipher-input {
+  width: 100%;
+  padding: 1rem 1.25rem;
+  background: rgba(26, 22, 20, 0.8);
+  border: 1px solid rgba(201, 169, 110, 0.2);
+  border-radius: 2px;
+  outline: none;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.15rem;
+  font-style: italic;
+  color: var(--gold-light);
+  letter-spacing: 0.05em;
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.input-field::placeholder, .verify-input::placeholder, .cipher-input::placeholder {
+  color: var(--cream-faint);
+  font-style: italic;
+}
+
+.input-field:focus, .verify-input:focus, .cipher-input:focus {
+  border-color: var(--gold);
+  box-shadow: 0 0 20px rgba(201, 169, 110, 0.08);
+}

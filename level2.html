@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Operation: Heartbeat — Level 2</title>
+  <link rel="stylesheet" href="src/css/main.css">
+  <link rel="stylesheet" href="src/css/pages/level2.css">
+</head>
+<body>
+
+  <div id="topbar-container"></div>
+  <div class="toast-container" id="toastContainer"></div>
+
+  <div class="page">
+    <div class="main-container main-layout">
+      
+      <!-- Sidebar -->
+      <aside class="sidebar fade-in delay-2">
+        <div class="brief-card">
+          <div class="brief-title">Mission Briefing</div>
+          <div class="brief-text">
+            Our neural patterns are being tested for <em>synchronization</em>. A word has been encrypted in the system — one that defines us.
+            <br/><br/>
+            Decode it to prove we're in sync.
+          </div>
+        </div>
+
+        <div class="brief-card">
+          <div class="brief-title">Cipher Rules</div>
+          <div class="rules">
+            <div class="rule">
+              <div class="rule-swatch bg-correct"></div>
+              <span>Correct letter, correct position</span>
+            </div>
+            <div class="rule">
+              <div class="rule-swatch bg-present"></div>
+              <span>Correct letter, wrong position</span>
+            </div>
+            <div class="rule">
+              <div class="rule-swatch bg-absent"></div>
+              <span>Letter not in the word</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="brief-card">
+          <div class="brief-title">Intercepted Signal</div>
+          <div class="decrypt-msg" id="decryptMsg">
+            "Life with you is the best game —
+            <span class="hidden-char"></span><span class="hidden-char"></span><span class="hidden-char"></span><span class="hidden-char"></span><span class="hidden-char"></span><span class="hidden-char"></span>
+            I always win."
+          </div>
+        </div>
+
+        <div class="sidebar-stats">
+          <div class="stat-row"><span>Attempts</span> <span class="stat-val" id="attemptCount">0 / 8</span></div>
+          <div class="stat-row"><span>Letters Found</span> <span class="stat-val" id="lettersFound">0 / 6</span></div>
+          <div class="stat-row"><span>Sync Status</span> <span class="stat-val text-gold" id="syncStatus">Calibrating</span></div>
+        </div>
+      </aside>
+
+      <!-- Game Area -->
+      <main class="game-area">
+        <div class="wordle-grid fade-in delay-3" id="wordleGrid"></div>
+        <div class="keyboard fade-in delay-4" id="keyboard"></div>
+      </main>
+
+    </div>
+
+    <div id="footer-container"></div>
+  </div>
+
+  <!-- Success Overlay -->
+  <div class="success-overlay" id="successOverlay">
+    <div class="success-badge">Sync Complete</div>
+    <div class="success-title">Neural link established.</div>
+    <div class="success-word" id="successWord"></div>
+    <div class="success-sub">
+      The word that binds us has been confirmed.<br/>
+      Our synchronization is absolute.
+    </div>
+    <div class="success-stats">
+      <div class="success-stat">
+        <div class="success-stat-val" id="finalAttempts">—</div>
+        <div class="success-stat-label">Attempts</div>
+      </div>
+      <div class="success-stat">
+        <div class="success-stat-val" id="finalAccuracy">—</div>
+        <div class="success-stat-label">Accuracy</div>
+      </div>
+    </div>
+    <button class="next-btn" id="nextLevelBtn">
+      Proceed to Level 03
+      <span class="material-icons">arrow_forward</span>
+    </button>
+  </div>
+
+  <div class="watermark">02</div>
+
+  <script type="module" src="src/js/pages/level2.js"></script>
+</body>
+</html>

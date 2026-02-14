@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Operation: Heartbeat — Level 3</title>
+  <link rel="stylesheet" href="src/css/main.css">
+  <link rel="stylesheet" href="src/css/pages/level3.css">
+</head>
+<body>
+
+  <div id="topbar-container"></div>
+
+  <div class="page">
+    <main class="main-container main-narrow">
+      
+      <!-- Header -->
+      <div class="section-header fade-in delay-2">
+        <div class="section-badge">Level 03 — Final Clearance</div>
+        <p class="section-quote">
+          "The last firewall stands between you and the heart of the mainframe.
+          Translate the <em>intercepted sequence</em> to bypass the encryption."
+        </p>
+      </div>
+
+      <!-- Cipher Display -->
+      <div class="cipher-panel fade-in delay-3">
+        <div class="cipher-panel-label">Intercepted Data Stream</div>
+        <div class="cipher-symbols" id="cipherSymbols"></div>
+      </div>
+
+      <!-- Legend -->
+      <div class="legend-section fade-in delay-4">
+        <div class="legend-title">Decryption Key — Partial</div>
+        <div class="legend-grid" id="legendGrid"></div>
+      </div>
+
+      <!-- Input -->
+      <div class="input-section fade-in delay-5">
+        <div class="input-label">Enter Decryption Key</div>
+        <div class="input-wrap">
+          <input
+            type="text"
+            class="cipher-input"
+            id="cipherInput"
+            placeholder="_ _ _ _ _ _ _"
+            autocomplete="off"
+            maxlength="7"
+          />
+          <button class="submit-btn" id="submitBtn">
+            Decrypt
+            <span class="material-icons">vpn_key</span>
+          </button>
+        </div>
+        <div class="attempts-row">
+          <span>Attempts</span>
+          <div class="attempts-pips" id="attemptPips"></div>
+        </div>
+        <div class="feedback" id="feedback"></div>
+      </div>
+
+    </main>
+
+    <div id="footer-container"></div>
+  </div>
+
+  <!-- Success Overlay -->
+  <div class="success-overlay" id="successOverlay">
+    <div class="success-badge">Encryption Bypassed</div>
+    <div class="success-title">The master key is confirmed.</div>
+    <div class="success-word" id="successWord"></div>
+    <div class="success-sub">
+      The final firewall has fallen.<br/>
+      The heart of the mainframe is yours.
+    </div>
+    <button class="next-btn" id="nextLevelBtn">
+      Enter the Mainframe
+      <span class="material-icons">arrow_forward</span>
+    </button>
+  </div>
+
+  <div class="watermark">03</div>
+
+  <script type="module" src="src/js/pages/level3.js"></script>
+</body>
+</html>

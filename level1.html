@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Operation: Heartbeat — Level 1</title>
+  <link rel="stylesheet" href="src/css/main.css">
+  <link rel="stylesheet" href="src/css/pages/level1.css">
+</head>
+<body>
+
+  <div id="topbar-container"></div>
+
+  <div class="page">
+    <main class="main-container">
+      
+      <!-- Briefing Sidebar -->
+      <aside class="sidebar fade-in delay-2">
+        <div class="brief-card">
+          <div class="brief-title">Mission Briefing</div>
+          <div class="brief-text">
+            A fragmented memory has been recovered from the archive — the <em>Primary Rendezvous Point</em>. The place where it all began.
+            <br/><br/>
+            Reassemble the visual data, then confirm the location to proceed.
+          </div>
+        </div>
+
+        <div class="brief-card">
+          <div class="brief-title">Objectives</div>
+          <ul class="objectives" id="objectives">
+            <li class="active" id="obj1">
+              <span class="material-icons">radio_button_unchecked</span>
+              <span>Reconstruct the image</span>
+            </li>
+            <li id="obj2">
+              <span class="material-icons">radio_button_unchecked</span>
+              <span>Identify the location</span>
+            </li>
+            <li id="obj3">
+              <span class="material-icons">lock</span>
+              <span>Unlock Level 02</span>
+            </li>
+          </ul>
+          <div class="progress-track">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+        </div>
+
+        <div class="brief-card" style="padding: 1rem 1.25rem;">
+          <div class="stat-row"><span>Fragments</span> <span class="stat-val" id="correctCount">0 / 8</span></div>
+          <div class="stat-row"><span>Moves</span> <span class="stat-val" id="moveCount">0</span></div>
+          <div class="stat-row"><span>Signal</span> <span class="stat-val text-gold">Stable</span></div>
+        </div>
+      </aside>
+
+      <!-- Puzzle Area -->
+      <section class="puzzle-section">
+        <div class="puzzle-frame fade-in delay-3">
+          <div class="puzzle-frame-label">Encrypted Visual</div>
+          <div class="puzzle-grid" id="puzzleGrid"></div>
+        </div>
+
+        <div class="puzzle-status fade-in delay-4">
+          <span><span class="material-icons">swap_horiz</span> Drag tiles to swap positions</span>
+        </div>
+
+        <!-- Verify Input -->
+        <div class="verify-section" id="verifySection">
+          <div class="verify-label">Identify the Location</div>
+          <div class="input-wrap">
+            <input
+              type="text"
+              class="verify-input"
+              id="locationInput"
+              placeholder="Enter the name of this place..."
+              autocomplete="off"
+            />
+            <button class="verify-btn" id="verifyBtn">
+              Verify
+              <span class="material-icons">arrow_forward</span>
+            </button>
+          </div>
+          <div class="verify-hint">
+            <button class="hint-btn" id="hintBtn">Request Hint [<span id="hintCount">3</span> remaining]</button>
+            <div class="hint-pips">
+              <div class="hint-pip" id="pip1"></div>
+              <div class="hint-pip" id="pip2"></div>
+              <div class="hint-pip" id="pip3"></div>
+            </div>
+          </div>
+          <div class="feedback" id="feedback"></div>
+        </div>
+      </section>
+
+    </main>
+
+    <div id="footer-container"></div>
+  </div>
+
+  <!-- Success Overlay -->
+  <div class="success-overlay" id="successOverlay">
+    <div class="success-badge">Access Granted</div>
+    <div class="success-title">
+      Memory Restored.<br/>
+      The origin point is confirmed.
+    </div>
+    <div class="success-sub">
+      You found it — the place where this story began.<br/>
+      The next chapter of the mission awaits.
+    </div>
+    <button class="next-btn" id="nextLevelBtn">
+      Proceed to Level 02
+      <span class="material-icons">arrow_forward</span>
+    </button>
+  </div>
+
+  <div class="watermark">01</div>
+
+  <script type="module" src="src/js/pages/level1.js"></script>
+</body>
+</html>

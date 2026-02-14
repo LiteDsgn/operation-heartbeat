@@ -1,0 +1,33 @@
+.card, .dossier, .brief-card {
+  border: 1px solid rgba(201, 169, 110, 0.18);
+  background: linear-gradient(170deg, rgba(26, 22, 20, 0.95) 0%, rgba(20, 17, 16, 0.98) 100%);
+  border-radius: 2px;
+  position: relative;
+  overflow: hidden;
+  backdrop-filter: blur(20px);
+}
+
+.card::before, .dossier::before, .brief-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent 0%, var(--gold) 50%, transparent 100%);
+  opacity: 0.6;
+}
+
+.card-header, .dossier-header {
+  padding: 1.5rem 2rem 1rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  border-bottom: 1px solid var(--border-dim);
+}
+
+.card-body, .dossier-body {
+  padding: 2rem 2rem 1.5rem;
+}
+
+.brief-card {
+  padding: 1.5rem;
+}

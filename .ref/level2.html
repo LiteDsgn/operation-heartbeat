@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Operation: Heartbeat — Level 2</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet"/>
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --gold: #c9a96e;
+    --gold-light: #e4cc97;
+    --gold-pale: #f5e6c8;
+    --rose: #c47a7a;
+    --rose-soft: #d4a0a0;
+    --amber: #c9a96e;
+    --bg-deep: #0c0a09;
+    --bg-warm: #141110;
+    --bg-card: #1a1614;
+    --bg-tile: #1e1a17;
+    --cream: #f0e6d6;
+    --cream-dim: rgba(240, 230, 214, 0.6);
+    --cream-faint: rgba(240, 230, 214, 0.15);
+    --success: #7ab87a;
+    --correct: #7ab87a;
+    --present: #c9a96e;
+    --absent: #2a2522;
+    --absent-text: rgba(240, 230, 214, 0.25);
+  }
+
+  body {
+    font-family: 'DM Mono', monospace;
+    background: var(--bg-deep);
+    color: var(--cream);
+    min-height: 100vh;
+    overflow-x: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ── Ambient ── */
+  .bg-radial {
+    position: fixed; inset: 0;
+    background:
+      radial-gradient(ellipse 60% 50% at 30% 20%, rgba(201,169,110,0.07) 0%, transparent 70%),
+      radial-gradient(ellipse 50% 60% at 75% 80%, rgba(196,122,122,0.05) 0%, transparent 70%);
+    pointer-events: none; z-index: 0;
+  }
+  .grain {
+    position: fixed; inset: 0; opacity: 0.03; pointer-events: none; z-index: 1;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-repeat: repeat; background-size: 150px;
+  }
+  .scanline {
+    position: fixed; inset: 0;
+    background: repeating-linear-gradient(0deg, transparent, transparent 3px, rgba(201,169,110,0.01) 3px, rgba(201,169,110,0.01) 4px);
+    pointer-events: none; z-index: 2;
+  }
+
+  /* ── Top Bar ── */
+  .topbar {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 1.25rem 2rem;
+    border-bottom: 1px solid rgba(201,169,110,0.12);
+    backdrop-filter: blur(12px);
+    background: rgba(12,10,9,0.6);
+    position: sticky; top: 0; z-index: 50;
+  }
+  .topbar-left { display: flex; align-items: center; gap: 0.75rem; }
+  .topbar-icon {
+    width: 36px; height: 36px; border: 1px solid var(--gold); border-radius: 50%;
+    display: flex; align-items: center; justify-content: center; position: relative;
+  }
+  .topbar-icon .material-icons { font-size: 16px; color: var(--gold); }
+  .topbar-icon::after {
+    content: ''; position: absolute; inset: -3px;
+    border: 1px solid rgba(201,169,110,0.3); border-radius: 50%;
+    animation: pulse-ring 3s ease-in-out infinite;
+  }
+  @keyframes pulse-ring {
+    0%, 100% { opacity: 0; transform: scale(0.95); }
+    50% { opacity: 1; transform: scale(1.05); }
+  }
+  .topbar-label {
+    font-size: 0.6rem; letter-spacing: 0.35em; text-transform: uppercase;
+    color: var(--gold); font-weight: 500;
+  }
+  .topbar-right { display: flex; align-items: center; gap: 2rem; }
+  .level-indicator { display: flex; align-items: center; gap: 0.5rem; }
+  .level-pip {
+    width: 20px; height: 3px; border-radius: 2px;
+    background: rgba(201,169,110,0.15); transition: all 0.4s ease;
+  }
+  .level-pip.active { background: var(--gold); box-shadow: 0 0 8px rgba(201,169,110,0.4); }
+  .level-pip.completed { background: var(--success); }
+  .topbar-meta {
+    font-size: 0.5rem; letter-spacing: 0.2em; text-transform: uppercase;
+    color: rgba(201,169,110,0.3);
+  }
+
+  /* ── Layout ── */
+  .page { position: relative; z-index: 10; flex: 1; display: flex; flex-direction: column; }
+  .main-layout {
+    flex: 1; display: flex;
+    max-width: 1100px; margin: 0 auto; width: 100%;
+  }
+
+  /* ── Sidebar ── */
+  .sidebar {
+    width: 260px; flex-shrink: 0;
+    border-right: 1px solid rgba(201,169,110,0.08);
+    padding: 2rem 1.5rem;
+    display: flex; flex-direction: column; gap: 1.5rem;
+  }
+  .brief-card {
+    border: 1px solid rgba(201,169,110,0.12);
+    background: linear-gradient(170deg, rgba(26,22,20,0.9) 0%, rgba(20,17,16,0.95) 100%);
+    border-radius: 2px; padding: 1.25rem; position: relative; overflow: hidden;
+  }
+  .brief-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent); opacity: 0.3;
+  }
+  .brief-title {
+    font-size: 0.5rem; letter-spacing: 0.4em; text-transform: uppercase;
+    color: var(--gold); margin-bottom: 0.75rem; display: flex; align-items: center; gap: 0.5rem;
+  }
+  .brief-title::before {
+    content: ''; width: 4px; height: 4px; border-radius: 50%; background: var(--gold);
+  }
+  .brief-text {
+    font-family: 'Cormorant Garamond', serif; font-size: 0.95rem;
+    font-style: italic; line-height: 1.7; color: var(--cream-dim);
+  }
+  .brief-text em { color: var(--gold-light); font-style: normal; }
+
+  /* Decrypting message */
+  .decrypt-msg {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.05rem; font-style: italic; line-height: 1.6;
+    color: var(--cream-dim); padding: 1rem;
+    border-left: 2px solid rgba(201,169,110,0.15);
+    margin-top: 0.5rem;
+  }
+  .decrypt-msg .revealed { color: var(--gold-light); font-weight: 500; font-style: normal; }
+  .decrypt-msg .hidden-char {
+    display: inline-block; width: 0.6em;
+    border-bottom: 1px solid rgba(201,169,110,0.2);
+    margin: 0 1px;
+  }
+
+  /* Rules */
+  .rules { display: flex; flex-direction: column; gap: 0.6rem; }
+  .rule {
+    display: flex; align-items: center; gap: 0.6rem;
+    font-size: 0.55rem; letter-spacing: 0.1em; color: rgba(201,169,110,0.45);
+  }
+  .rule-swatch {
+    width: 14px; height: 14px; border-radius: 2px; flex-shrink: 0;
+  }
+
+  /* Stats bottom */
+  .sidebar-stats {
+    margin-top: auto;
+    border: 1px solid rgba(201,169,110,0.08);
+    background: rgba(26,22,20,0.5);
+    border-radius: 2px; padding: 1rem;
+  }
+  .stat-row {
+    display: flex; justify-content: space-between;
+    font-size: 0.45rem; letter-spacing: 0.2em; text-transform: uppercase;
+    color: rgba(201,169,110,0.25); padding: 0.3rem 0;
+    border-bottom: 1px solid rgba(201,169,110,0.04);
+  }
+  .stat-row:last-child { border-bottom: none; }
+  .stat-val { color: rgba(201,169,110,0.5); }
+
+  /* ── Game Area ── */
+  .game-area {
+    flex: 1; display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 2rem; gap: 2rem;
+    position: relative;
+  }
+
+  /* Grid */
+  .wordle-grid {
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .wordle-row {
+    display: flex; gap: 6px;
+  }
+  .wordle-cell {
+    width: 56px; height: 56px;
+    border: 1px solid rgba(201,169,110,0.12);
+    border-radius: 2px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.6rem; font-weight: 600;
+    color: var(--cream);
+    background: var(--bg-tile);
+    text-transform: uppercase;
+    transition: border-color 0.2s ease, transform 0.15s ease;
+    position: relative;
+  }
+  .wordle-cell.active-row {
+    border-color: rgba(201,169,110,0.25);
+  }
+  .wordle-cell.filled {
+    border-color: rgba(201,169,110,0.35);
+  }
+  .wordle-cell.current {
+    border-color: var(--gold);
+    box-shadow: 0 0 12px rgba(201,169,110,0.1);
+  }
+
+  /* Reveal animation */
+  .wordle-cell.reveal {
+    animation: flipIn 0.5s ease forwards;
+  }
+  @keyframes flipIn {
+    0% { transform: scaleY(1); }
+    50% { transform: scaleY(0); }
+    100% { transform: scaleY(1); }
+  }
+
+  .wordle-cell.correct {
+    background: var(--correct); border-color: var(--correct);
+    color: var(--bg-deep);
+  }
+  .wordle-cell.present {
+    background: var(--present); border-color: var(--present);
+    color: var(--bg-deep);
+  }
+  .wordle-cell.absent {
+    background: var(--absent); border-color: rgba(201,169,110,0.06);
+    color: var(--absent-text);
+  }
+
+  /* Pop on letter entry */
+  .wordle-cell.pop {
+    animation: popIn 0.1s ease;
+  }
+  @keyframes popIn {
+    0% { transform: scale(0.9); }
+    50% { transform: scale(1.08); }
+    100% { transform: scale(1); }
+  }
+
+  /* Shake on bad guess */
+  .wordle-row.shake {
+    animation: shake 0.4s ease;
+  }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-6px); }
+    40% { transform: translateX(6px); }
+    60% { transform: translateX(-4px); }
+    80% { transform: translateX(4px); }
+  }
+
+  /* ── Keyboard ── */
+  .keyboard {
+    display: flex; flex-direction: column; gap: 6px;
+    max-width: 480px; width: 100%;
+  }
+  .kb-row {
+    display: flex; justify-content: center; gap: 4px;
+  }
+  .kb-key {
+    min-width: 36px; height: 48px;
+    border: 1px solid rgba(201,169,110,0.15);
+    border-radius: 2px;
+    background: rgba(201,169,110,0.04);
+    color: var(--cream);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem; font-weight: 500;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s ease;
+    text-transform: uppercase;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .kb-key:hover {
+    border-color: rgba(201,169,110,0.35);
+    background: rgba(201,169,110,0.08);
+  }
+  .kb-key:active {
+    transform: scale(0.95);
+  }
+  .kb-key.wide {
+    min-width: 56px;
+    font-size: 0.55rem; letter-spacing: 0.1em;
+  }
+  .kb-key .material-icons { font-size: 16px; }
+
+  /* Keyboard color states */
+  .kb-key.correct {
+    background: var(--correct); border-color: var(--correct); color: var(--bg-deep);
+  }
+  .kb-key.present {
+    background: var(--present); border-color: var(--present); color: var(--bg-deep);
+  }
+  .kb-key.absent {
+    background: var(--absent); border-color: rgba(201,169,110,0.04);
+    color: var(--absent-text);
+  }
+
+  /* ── Toast Messages ── */
+  .toast-container {
+    position: fixed; top: 80px; left: 50%; transform: translateX(-50%);
+    z-index: 200; display: flex; flex-direction: column; align-items: center; gap: 0.5rem;
+  }
+  .toast {
+    padding: 0.6rem 1.5rem;
+    background: var(--bg-card);
+    border: 1px solid rgba(201,169,110,0.2);
+    border-radius: 2px;
+    font-size: 0.6rem; letter-spacing: 0.15em; text-transform: uppercase;
+    color: var(--cream);
+    opacity: 0; transform: translateY(-10px);
+    animation: toastIn 0.3s ease forwards, toastOut 0.3s ease 1.8s forwards;
+  }
+  @keyframes toastIn { to { opacity: 1; transform: translateY(0); } }
+  @keyframes toastOut { to { opacity: 0; transform: translateY(-10px); } }
+
+  /* ── Success Overlay ── */
+  .success-overlay {
+    position: fixed; inset: 0; z-index: 100;
+    background: rgba(12,10,9,0.92);
+    backdrop-filter: blur(20px);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 1.5rem;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.8s ease;
+  }
+  .success-overlay.visible { opacity: 1; pointer-events: all; }
+  .success-badge {
+    font-size: 0.5rem; letter-spacing: 0.4em; text-transform: uppercase;
+    color: var(--success); border: 1px solid rgba(122,184,122,0.3);
+    padding: 0.35rem 1rem; border-radius: 1px;
+  }
+  .success-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2.5rem; font-weight: 300; font-style: italic;
+    color: var(--gold-light); text-align: center;
+    letter-spacing: 0.03em; line-height: 1.3;
+  }
+  .success-word {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 3.5rem; font-weight: 600;
+    color: var(--cream); letter-spacing: 0.15em;
+    text-transform: uppercase;
+  }
+  .success-sub {
+    font-size: 0.6rem; letter-spacing: 0.2em;
+    color: var(--cream-dim); text-align: center; max-width: 380px;
+    line-height: 1.8;
+  }
+  .success-stats {
+    display: flex; gap: 2rem; margin: 0.5rem 0;
+  }
+  .success-stat {
+    text-align: center;
+  }
+  .success-stat-val {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2rem; font-weight: 300; color: var(--gold-light);
+  }
+  .success-stat-label {
+    font-size: 0.45rem; letter-spacing: 0.25em; text-transform: uppercase;
+    color: rgba(201,169,110,0.35); margin-top: 0.25rem;
+  }
+  .next-btn {
+    margin-top: 1rem; padding: 1rem 2.5rem;
+    background: transparent; border: 1px solid var(--gold);
+    color: var(--gold); font-family: 'DM Mono', monospace;
+    font-size: 0.65rem; letter-spacing: 0.4em; text-transform: uppercase;
+    cursor: pointer; border-radius: 1px;
+    transition: all 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    display: flex; align-items: center; gap: 0.75rem;
+  }
+  .next-btn:hover {
+    background: linear-gradient(135deg, var(--gold), var(--rose));
+    color: var(--bg-deep); border-color: transparent;
+    box-shadow: 0 0 40px rgba(201,169,110,0.2);
+  }
+  .next-btn .material-icons { font-size: 14px; transition: transform 0.3s ease; }
+  .next-btn:hover .material-icons { transform: translateX(4px); }
+
+  /* ── Watermark ── */
+  .watermark {
+    position: fixed; bottom: -15px; right: -5px;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 7rem; font-weight: 300;
+    color: rgba(201,169,110,0.03); pointer-events: none;
+    z-index: 3; line-height: 1;
+  }
+
+  /* ── Corner ── */
+  .corner { position: fixed; width: 50px; height: 50px; opacity: 0.1; pointer-events: none; z-index: 5; }
+  .corner-tl { top: 70px; left: 16px; }
+  .corner-br { bottom: 16px; right: 16px; transform: scale(-1); }
+  .corner svg { width: 100%; height: 100%; }
+
+  /* ── Footer ── */
+  .footer {
+    padding: 1rem 2rem;
+    border-top: 1px solid rgba(201,169,110,0.08);
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 0.45rem; letter-spacing: 0.25em; text-transform: uppercase;
+    color: rgba(201,169,110,0.18); z-index: 10;
+  }
+
+  /* ── Entry Animations ── */
+  .fade-in {
+    opacity: 0; transform: translateY(10px);
+    animation: fadeUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+  .fd1 { animation-delay: 0.1s; }
+  .fd2 { animation-delay: 0.2s; }
+  .fd3 { animation-delay: 0.35s; }
+  .fd4 { animation-delay: 0.5s; }
+  @keyframes fadeUp { to { opacity: 1; transform: translateY(0); } }
+
+  /* ── Responsive ── */
+  @media (max-width: 860px) {
+    .main-layout { flex-direction: column; }
+    .sidebar {
+      width: 100%; border-right: none;
+      border-bottom: 1px solid rgba(201,169,110,0.08);
+      padding: 1.25rem; flex-direction: row; flex-wrap: wrap; gap: 1rem;
+    }
+    .sidebar .brief-card { flex: 1; min-width: 200px; }
+    .sidebar-stats { margin-top: 0; flex: 1; min-width: 200px; }
+    .game-area { padding: 1.5rem 1rem; }
+    .wordle-cell { width: 48px; height: 48px; font-size: 1.35rem; }
+    .kb-key { min-width: 30px; height: 42px; font-size: 0.65rem; }
+    .kb-key.wide { min-width: 46px; }
+    .topbar-meta { display: none; }
+  }
+  @media (max-width: 480px) {
+    .sidebar { flex-direction: column; }
+    .wordle-cell { width: 42px; height: 42px; font-size: 1.2rem; }
+    .kb-key { min-width: 26px; height: 38px; font-size: 0.6rem; }
+    .kb-key.wide { min-width: 40px; font-size: 0.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-radial"></div>
+<div class="grain"></div>
+<div class="scanline"></div>
+
+<div class="corner corner-tl"><svg viewBox="0 0 60 60" fill="none" stroke="rgba(201,169,110,0.6)" stroke-width="0.5"><path d="M0 40 L0 0 L40 0"/><circle cx="0" cy="0" r="2"/></svg></div>
+<div class="corner corner-br"><svg viewBox="0 0 60 60" fill="none" stroke="rgba(201,169,110,0.6)" stroke-width="0.5"><path d="M0 40 L0 0 L40 0"/><circle cx="0" cy="0" r="2"/></svg></div>
+<div class="watermark">02</div>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<div class="page">
+  <!-- Top Bar -->
+  <header class="topbar fade-in fd1">
+    <div class="topbar-left">
+      <div class="topbar-icon">
+        <span class="material-icons">favorite_border</span>
+      </div>
+      <span class="topbar-label">Operation: Heartbeat</span>
+    </div>
+    <div class="topbar-right">
+      <div class="level-indicator">
+        <div class="level-pip completed"></div>
+        <div class="level-pip active"></div>
+        <div class="level-pip"></div>
+        <div class="level-pip"></div>
+      </div>
+      <div class="topbar-meta">Level 02: The Sync Test</div>
+    </div>
+  </header>
+
+  <div class="main-layout">
+    <!-- Sidebar -->
+    <aside class="sidebar fade-in fd2">
+      <div class="brief-card">
+        <div class="brief-title">Mission Briefing</div>
+        <div class="brief-text">
+          Our neural patterns are being tested for <em>synchronization</em>. A word has been encrypted in the system — one that defines us.
+          <br/><br/>
+          Decode it to prove we're in sync.
+        </div>
+      </div>
+
+      <div class="brief-card">
+        <div class="brief-title">Cipher Rules</div>
+        <div class="rules">
+          <div class="rule">
+            <div class="rule-swatch" style="background: var(--correct);"></div>
+            <span>Correct letter, correct position</span>
+          </div>
+          <div class="rule">
+            <div class="rule-swatch" style="background: var(--present);"></div>
+            <span>Correct letter, wrong position</span>
+          </div>
+          <div class="rule">
+            <div class="rule-swatch" style="background: var(--absent);"></div>
+            <span>Letter not in the word</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="brief-card">
+        <div class="brief-title">Intercepted Signal</div>
+        <div class="decrypt-msg" id="decryptMsg">
+          "Life with you is the best game —
+          <span class="hidden-char"></span><span class="hidden-char"></span><span class="hidden-char"></span><span class="hidden-char"></span><span class="hidden-char"></span><span class="hidden-char"></span>
+          I always win."
+        </div>
+      </div>
+
+      <div class="sidebar-stats">
+        <div class="stat-row"><span>Attempts</span> <span class="stat-val" id="attemptCount">0 / 8</span></div>
+        <div class="stat-row"><span>Letters Found</span> <span class="stat-val" id="lettersFound">0 / 6</span></div>
+        <div class="stat-row"><span>Sync Status</span> <span class="stat-val" id="syncStatus" style="color: var(--gold);">Calibrating</span></div>
+      </div>
+    </aside>
+
+    <!-- Game Area -->
+    <main class="game-area">
+      <!-- Wordle Grid -->
+      <div class="wordle-grid fade-in fd3" id="wordleGrid"></div>
+
+      <!-- Keyboard -->
+      <div class="keyboard fade-in fd4" id="keyboard"></div>
+    </main>
+  </div>
+
+  <footer class="footer">
+    <span>Secure Channel Active</span>
+    <span>Operation: Heartbeat — Level 02</span>
+  </footer>
+</div>
+
+<!-- Success Overlay -->
+<div class="success-overlay" id="successOverlay">
+  <div class="success-badge">Sync Complete</div>
+  <div class="success-title">Neural link established.</div>
+  <div class="success-word" id="successWord"></div>
+  <div class="success-sub">
+    The word that binds us has been confirmed.<br/>
+    Our synchronization is absolute.
+  </div>
+  <div class="success-stats">
+    <div class="success-stat">
+      <div class="success-stat-val" id="finalAttempts">—</div>
+      <div class="success-stat-label">Attempts</div>
+    </div>
+    <div class="success-stat">
+      <div class="success-stat-val" id="finalAccuracy">—</div>
+      <div class="success-stat-label">Accuracy</div>
+    </div>
+  </div>
+  <button class="next-btn" onclick="window.location.href='#level3'">
+    Proceed to Level 03
+    <span class="material-icons">arrow_forward</span>
+  </button>
+</div>
+
+<script>
+  // ═══════════════════════════════════════
+  //  CONFIGURATION
+  // ═══════════════════════════════════════
+  //  Change SECRET_WORD to any 6-letter word.
+  //  The decrypted message in the sidebar will
+  //  reveal letters as they are guessed correctly.
+
+  const SECRET_WORD = 'ADORED';
+  const MAX_ATTEMPTS = 8;
+  const WORD_LENGTH = 6;
+
+  // Message that reveals in the sidebar
+  const DECRYPT_TEMPLATE = 'Life with you is the best game — because with you, I always win.';
+
+  // ═══════════════════════════════════════
+  //  STATE
+  // ═══════════════════════════════════════
+
+  let currentRow = 0;
+  let currentCol = 0;
+  let guesses = [];
+  let currentGuess = '';
+  let gameOver = false;
+  let revealedLetters = new Set();
+  let keyStates = {}; // letter -> 'correct' | 'present' | 'absent'
+
+  // ═══════════════════════════════════════
+  //  BUILD UI
+  // ═══════════════════════════════════════
+
+  const gridEl = document.getElementById('wordleGrid');
+  const kbEl = document.getElementById('keyboard');
+
+  // Build grid
+  for (let r = 0; r < MAX_ATTEMPTS; r++) {
+    const row = document.createElement('div');
+    row.className = 'wordle-row';
+    row.id = `row-${r}`;
+    for (let c = 0; c < WORD_LENGTH; c++) {
+      const cell = document.createElement('div');
+      cell.className = 'wordle-cell';
+      cell.id = `cell-${r}-${c}`;
+      row.appendChild(cell);
+    }
+    gridEl.appendChild(row);
+  }
+  // Highlight first row
+  highlightActiveRow();
+
+  // Build keyboard
+  const kbLayout = [
+    ['Q','W','E','R','T','Y','U','I','O','P'],
+    ['A','S','D','F','G','H','J','K','L'],
+    ['ENTER','Z','X','C','V','B','N','M','DEL']
+  ];
+
+  kbLayout.forEach(row => {
+    const rowEl = document.createElement('div');
+    rowEl.className = 'kb-row';
+    row.forEach(key => {
+      const btn = document.createElement('button');
+      btn.className = 'kb-key' + (key.length > 1 ? ' wide' : '');
+      btn.id = `kb-${key}`;
+      if (key === 'DEL') {
+        btn.innerHTML = '<span class="material-icons">backspace</span>';
+      } else {
+        btn.textContent = key;
+      }
+      btn.addEventListener('click', () => handleKey(key));
+      rowEl.appendChild(btn);
+    });
+    kbEl.appendChild(rowEl);
+  });
+
+  // ═══════════════════════════════════════
+  //  INPUT
+  // ═══════════════════════════════════════
+
+  document.addEventListener('keydown', e => {
+    if (gameOver) return;
+    const key = e.key.toUpperCase();
+    if (key === 'ENTER') handleKey('ENTER');
+    else if (key === 'BACKSPACE') handleKey('DEL');
+    else if (/^[A-Z]$/.test(key)) handleKey(key);
+  });
+
+  function handleKey(key) {
+    if (gameOver) return;
+
+    if (key === 'DEL') {
+      if (currentCol > 0) {
+        currentCol--;
+        currentGuess = currentGuess.slice(0, -1);
+        const cell = document.getElementById(`cell-${currentRow}-${currentCol}`);
+        cell.textContent = '';
+        cell.classList.remove('filled');
+        highlightActiveRow();
+      }
+      return;
+    }
+
+    if (key === 'ENTER') {
+      if (currentGuess.length < WORD_LENGTH) {
+        showToast('Not enough letters');
+        shakeRow(currentRow);
+        return;
+      }
+      submitGuess();
+      return;
+    }
+
+    // Letter
+    if (currentCol < WORD_LENGTH) {
+      const cell = document.getElementById(`cell-${currentRow}-${currentCol}`);
+      cell.textContent = key;
+      cell.classList.add('filled', 'pop');
+      setTimeout(() => cell.classList.remove('pop'), 100);
+      currentGuess += key;
+      currentCol++;
+      highlightActiveRow();
+    }
+  }
+
+  function highlightActiveRow() {
+    // Clear all
+    document.querySelectorAll('.wordle-cell').forEach(c => {
+      c.classList.remove('active-row', 'current');
+    });
+    if (gameOver) return;
+    for (let c = 0; c < WORD_LENGTH; c++) {
+      const cell = document.getElementById(`cell-${currentRow}-${c}`);
+      if (cell && !cell.classList.contains('correct') && !cell.classList.contains('present') && !cell.classList.contains('absent')) {
+        cell.classList.add('active-row');
+      }
+    }
+    // Current input position
+    if (currentCol < WORD_LENGTH) {
+      const cur = document.getElementById(`cell-${currentRow}-${currentCol}`);
+      if (cur) cur.classList.add('current');
+    }
+  }
+
+  // ═══════════════════════════════════════
+  //  SUBMIT
+  // ═══════════════════════════════════════
+
+  function submitGuess() {
+    const guess = currentGuess.toUpperCase();
+    const answer = SECRET_WORD.toUpperCase();
+
+    // Evaluate
+    const result = evaluateGuess(guess, answer);
+
+    // Animate reveal
+    result.forEach((res, i) => {
+      const cell = document.getElementById(`cell-${currentRow}-${i}`);
+      setTimeout(() => {
+        cell.classList.add('reveal');
+        setTimeout(() => {
+          cell.classList.add(res.state);
+          cell.classList.remove('active-row', 'filled');
+        }, 250);
+      }, i * 150);
+    });
+
+    // Update keyboard after animation
+    setTimeout(() => {
+      result.forEach(res => {
+        const cur = keyStates[res.letter];
+        if (res.state === 'correct') {
+          keyStates[res.letter] = 'correct';
+          revealedLetters.add(res.letter);
+        } else if (res.state === 'present' && cur !== 'correct') {
+          keyStates[res.letter] = 'present';
+        } else if (res.state === 'absent' && !cur) {
+          keyStates[res.letter] = 'absent';
+        }
+      });
+      updateKeyboard();
+      updateStats();
+      updateDecryptMessage();
+    }, WORD_LENGTH * 150 + 300);
+
+    guesses.push(guess);
+    const won = guess === answer;
+
+    setTimeout(() => {
+      if (won) {
+        gameOver = true;
+        onWin();
+      } else if (guesses.length >= MAX_ATTEMPTS) {
+        gameOver = true;
+        showToast(`The word was ${answer}`);
+      }
+    }, WORD_LENGTH * 150 + 500);
+
+    currentRow++;
+    currentCol = 0;
+    currentGuess = '';
+
+    setTimeout(() => highlightActiveRow(), WORD_LENGTH * 150 + 350);
+  }
+
+  function evaluateGuess(guess, answer) {
+    const result = [];
+    const answerArr = answer.split('');
+    const guessArr = guess.split('');
+    const used = new Array(WORD_LENGTH).fill(false);
+
+    // First pass: correct
+    guessArr.forEach((letter, i) => {
+      if (letter === answerArr[i]) {
+        result[i] = { letter, state: 'correct' };
+        used[i] = true;
+      }
+    });
+
+    // Second pass: present / absent
+    guessArr.forEach((letter, i) => {
+      if (result[i]) return;
+      const idx = answerArr.findIndex((a, j) => a === letter && !used[j]);
+      if (idx !== -1) {
+        result[i] = { letter, state: 'present' };
+        used[idx] = true;
+      } else {
+        result[i] = { letter, state: 'absent' };
+      }
+    });
+
+    return result;
+  }
+
+  // ═══════════════════════════════════════
+  //  UI UPDATES
+  // ═══════════════════════════════════════
+
+  function updateKeyboard() {
+    Object.entries(keyStates).forEach(([letter, state]) => {
+      const btn = document.getElementById(`kb-${letter}`);
+      if (btn) {
+        btn.className = 'kb-key' + (btn.classList.contains('wide') ? ' wide' : '') + ' ' + state;
+      }
+    });
+  }
+
+  function updateStats() {
+    document.getElementById('attemptCount').textContent = `${guesses.length} / ${MAX_ATTEMPTS}`;
+    document.getElementById('lettersFound').textContent = `${revealedLetters.size} / ${WORD_LENGTH}`;
+
+    const pct = revealedLetters.size / WORD_LENGTH;
+    const statusEl = document.getElementById('syncStatus');
+    if (pct === 0) { statusEl.textContent = 'Calibrating'; statusEl.style.color = 'var(--gold)'; }
+    else if (pct < 0.5) { statusEl.textContent = 'Partial Sync'; statusEl.style.color = 'var(--present)'; }
+    else if (pct < 1) { statusEl.textContent = 'Strong Signal'; statusEl.style.color = 'var(--gold-light)'; }
+    else { statusEl.textContent = 'Synchronized'; statusEl.style.color = 'var(--success)'; }
+  }
+
+  function updateDecryptMessage() {
+    const answer = SECRET_WORD.toUpperCase();
+    let html = '"Life with you is the best game — because with you, I always win."';
+
+    // Simple: just reveal the word in the sidebar message
+    const wordSpans = answer.split('').map(letter => {
+      if (revealedLetters.has(letter)) {
+        return `<span class="revealed">${letter}</span>`;
+      }
+      return '<span class="hidden-char"></span>';
+    }).join('');
+
+    const msgEl = document.getElementById('decryptMsg');
+    msgEl.innerHTML = `"Life with you is the best game —<br/>${wordSpans}<br/>I always win."`;
+  }
+
+  function showToast(msg) {
+    const container = document.getElementById('toastContainer');
+    const toast = document.createElement('div');
+    toast.className = 'toast';
+    toast.textContent = msg;
+    container.appendChild(toast);
+    setTimeout(() => toast.remove(), 2500);
+  }
+
+  function shakeRow(row) {
+    const rowEl = document.getElementById(`row-${row}`);
+    rowEl.classList.add('shake');
+    setTimeout(() => rowEl.classList.remove('shake'), 400);
+  }
+
+  // ═══════════════════════════════════════
+  //  WIN
+  // ═══════════════════════════════════════
+
+  function onWin() {
+    const overlay = document.getElementById('successOverlay');
+    document.getElementById('successWord').textContent = SECRET_WORD;
+    document.getElementById('finalAttempts').textContent = guesses.length;
+    const accuracy = Math.round((1 / guesses.length) * 100);
+    document.getElementById('finalAccuracy').textContent = accuracy + '%';
+
+    setTimeout(() => overlay.classList.add('visible'), 1200);
+  }
+
+  // Init decrypt message
+  updateDecryptMessage();
+</script>
+
+</body>
+</html>

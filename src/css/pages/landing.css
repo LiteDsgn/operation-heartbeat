@@ -1,0 +1,170 @@
+/* Specific styles for Landing Page */
+
+.heartbeat-container {
+  width: 100%;
+  max-width: 640px;
+  height: 40px;
+  position: relative;
+  overflow: hidden;
+  opacity: 0.35;
+}
+
+.heartbeat-svg {
+  width: 200%;
+  height: 100%;
+  animation: heartbeat-scroll 4s linear infinite;
+}
+
+.heartbeat-svg.reverse {
+  animation-direction: reverse;
+}
+
+.opacity-low { opacity: 0.2; }
+
+@keyframes heartbeat-scroll {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+.badge-rose {
+  font-size: 0.5rem;
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+  color: var(--rose);
+  border: 1px solid rgba(196, 122, 122, 0.3);
+  padding: 0.25rem 0.75rem;
+  border-radius: 1px;
+}
+
+.text-xs { font-size: 0.5rem; }
+.text-right { text-align: right; }
+.tracking-wide { letter-spacing: 0.2em; }
+
+.subject-block {
+  margin-bottom: 2rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+}
+
+.agent-mugshot {
+  width: 80px;
+  height: 100px;
+  border: 1px solid var(--gold);
+  background: rgba(26, 22, 20, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.agent-mugshot img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 0.1s steps(1); /* Sharp transition for glitch effect */
+}
+
+.agent-mugshot img.active {
+  opacity: 1;
+}
+
+.agent-mugshot::before {
+  content: '';
+  position: absolute;
+  top: -1px; left: -1px; right: -1px; bottom: -1px;
+  border: 1px solid rgba(201, 169, 110, 0.3);
+  margin: 3px;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.agent-mugshot .placeholder-icon {
+  font-size: 48px;
+  color: var(--gold);
+  opacity: 0.5;
+  z-index: 1;
+}
+
+.label-gold {
+  font-size: 0.55rem;
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+  color: rgba(201, 169, 110, 0.4);
+  margin-bottom: 0.5rem;
+}
+
+.label-gold-dim {
+  font-size: 0.5rem;
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+  color: rgba(201, 169, 110, 0.35);
+  margin-bottom: 0.35rem;
+}
+
+.subject-name {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 2.2rem;
+  font-weight: 300;
+  font-style: italic;
+  color: var(--gold-light);
+  letter-spacing: 0.05em;
+  line-height: 1.2;
+}
+
+.intel-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.25rem;
+  margin-bottom: 2rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid var(--border-dim);
+}
+
+.intel-value {
+  font-size: 0.8rem;
+  letter-spacing: 0.15em;
+  color: var(--cream);
+  font-weight: 400;
+}
+
+.message-area {
+  min-height: 120px;
+  margin-bottom: 1.5rem;
+}
+
+.message-line {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.15rem;
+  font-style: italic;
+  line-height: 1.8;
+  color: var(--cream-dim);
+  letter-spacing: 0.02em;
+}
+
+.cta-area {
+  padding: 0 2rem 2rem;
+}
+
+.cta-btn {
+  width: 100%;
+  opacity: 0;
+  transform: translateY(8px);
+}
+
+.cta-btn.visible {
+  opacity: 1;
+  transform: translateY(0);
+  transition: all 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (max-width: 640px) {
+  .subject-name { font-size: 1.75rem; }
+  .intel-grid { grid-template-columns: 1fr; gap: 0.75rem; }
+  .cta-area { padding: 0 1.25rem 1.5rem; }
+}

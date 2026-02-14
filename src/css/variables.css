@@ -1,0 +1,37 @@
+:root {
+  /* Palette: Gold */
+  --gold: #c9a96e;
+  --gold-light: #e4cc97;
+  --gold-pale: #f5e6c8;
+
+  /* Palette: Rose */
+  --rose: #c47a7a;
+  --rose-soft: #d4a0a0;
+  --rose-blush: #e8c4c4;
+
+  /* Palette: Backgrounds */
+  --bg-deep: #0c0a09;
+  --bg-warm: #141110;
+  --bg-card: #1a1614;
+  --bg-tile: #1e1a17;
+
+  /* Palette: Cream/Text */
+  --cream: #f0e6d6;
+  --cream-dim: rgba(240, 230, 214, 0.6);
+  --cream-faint: rgba(240, 230, 214, 0.15);
+
+  /* Status */
+  --success: #7ab87a;
+  --error: var(--rose);
+
+  /* Game Specific */
+  --correct: var(--success);
+  --present: var(--gold);
+  --absent: #2a2522;
+  --absent-text: rgba(240, 230, 214, 0.25);
+
+  /* Borders & Overlays */
+  --border-dim: rgba(201, 169, 110, 0.12);
+  --border-light: rgba(201, 169, 110, 0.3);
+  --overlay-bg: rgba(12, 10, 9, 0.92);
+}

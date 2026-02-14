@@ -1,0 +1,454 @@
+/* Falling Hearts */
+.hearts-layer {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 3;
+  opacity: 0;
+  transition: opacity 2s ease;
+}
+
+.hearts-layer.active { opacity: 1; }
+
+.falling-heart {
+  position: absolute;
+  top: -40px;
+  color: var(--rose-soft);
+  font-size: 1rem;
+  opacity: 0;
+  animation: heartFall linear infinite;
+}
+
+@keyframes heartFall {
+  0% { transform: translateY(-40px) rotate(0deg); opacity: 0; }
+  5% { opacity: 0.5; }
+  90% { opacity: 0.3; }
+  100% { transform: translateY(105vh) rotate(360deg); opacity: 0; }
+}
+
+.main-narrow {
+  max-width: 680px;
+  gap: 3rem;
+}
+
+/* Heartbeat Line */
+.heartbeat-line {
+  width: 100%;
+  max-width: 500px;
+  height: 30px;
+  overflow: hidden;
+  opacity: 0.25;
+}
+
+.heartbeat-svg {
+  width: 200%;
+  height: 100%;
+  animation: hb-scroll 3.5s linear infinite;
+}
+
+@keyframes hb-scroll {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+/* Letter Area */
+.letter-area {
+  width: 100%;
+  text-align: center;
+}
+
+.letter-from {
+  font-size: 0.45rem;
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+  color: rgba(201, 169, 110, 0.3);
+  margin-bottom: 2rem;
+}
+
+.letter-body {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.25rem;
+  font-weight: 300;
+  font-style: italic;
+  line-height: 2;
+  color: var(--cream-dim);
+  text-align: left;
+  min-height: 200px;
+}
+
+.letter-body .hl { color: var(--gold-light); font-style: normal; font-weight: 500; }
+.letter-body .hl-rose { color: var(--rose-soft); font-style: normal; font-weight: 500; }
+
+/* Question Area */
+.question-area {
+  text-align: center;
+  width: 100%;
+  opacity: 0;
+  transform: translateY(20px);
+  transition: all 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.question-area.visible {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: all;
+}
+
+.question-text {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 3.5rem;
+  font-weight: 300;
+  line-height: 1.2;
+  color: var(--cream);
+  margin-bottom: 0.25rem;
+  letter-spacing: -0.01em;
+}
+
+.question-text .valentine {
+  display: block;
+  font-weight: 600;
+  font-style: italic;
+  color: var(--rose-soft);
+  font-size: 4.5rem;
+  letter-spacing: 0.05em;
+  text-shadow: 0 0 40px rgba(196, 122, 122, 0.2);
+}
+
+.btn-area {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2rem;
+  margin-top: 2.5rem;
+  position: relative;
+  min-height: 80px;
+}
+
+.yes-btn {
+  padding: 1.2rem 3.5rem;
+  background: linear-gradient(135deg, var(--gold) 0%, var(--rose) 100%);
+  border: none;
+  border-radius: 2px;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.6rem;
+  font-weight: 600;
+  color: var(--bg-deep);
+  cursor: pointer;
+  letter-spacing: 0.1em;
+  transition: all 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  box-shadow: 0 0 30px rgba(201, 169, 110, 0.15);
+}
+
+.yes-btn:hover {
+  transform: scale(1.06);
+  box-shadow: 0 0 60px rgba(201, 169, 110, 0.3);
+  letter-spacing: 0.15em;
+}
+
+.yes-btn .material-icons { font-size: 20px; }
+
+.no-btn {
+  padding: 0.4rem 0.8rem;
+  background: none;
+  border: 1px solid rgba(201, 169, 110, 0.1);
+  border-radius: 1px;
+  font-family: 'DM Mono', monospace;
+  font-size: 0.45rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: rgba(201, 169, 110, 0.2);
+  cursor: pointer;
+  transition: all 0.3s ease;
+  position: absolute;
+  white-space: nowrap;
+}
+
+.no-btn:hover {
+  color: rgba(196, 122, 122, 0.4);
+  border-color: rgba(196, 122, 122, 0.2);
+}
+
+/* Agenda Card */
+.agenda-section {
+  width: 100%;
+  opacity: 0;
+  transform: translateY(20px);
+  transition: all 1s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.agenda-section.visible {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: all;
+}
+
+.agenda-card {
+  border: 1px solid rgba(201, 169, 110, 0.18);
+  background: linear-gradient(170deg, rgba(26, 22, 20, 0.95) 0%, rgba(20, 17, 16, 0.98) 100%);
+  border-radius: 2px;
+  position: relative;
+  overflow: hidden;
+}
+
+.agenda-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  opacity: 0.6;
+}
+
+.agenda-card::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0; right: 0; height: 3px;
+  background: linear-gradient(90deg, transparent, var(--rose), var(--gold), transparent);
+  opacity: 0.3;
+}
+
+.agenda-header {
+  padding: 1.5rem 2rem 1rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  border-bottom: 1px solid var(--border-dim);
+}
+
+.agenda-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.5rem;
+  font-weight: 400;
+  color: var(--cream);
+  letter-spacing: 0.02em;
+}
+
+.agenda-title-sub {
+  font-size: 0.45rem;
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+  color: var(--rose);
+  margin-top: 0.25rem;
+  font-style: italic;
+}
+
+.agenda-pass {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  border: 1px solid rgba(201, 169, 110, 0.1);
+  background: rgba(201, 169, 110, 0.03);
+  padding: 0.6rem 0.9rem;
+  border-radius: 2px;
+}
+
+.agenda-pass .material-icons { font-size: 24px; color: rgba(201, 169, 110, 0.3); }
+
+.agenda-pass-id {
+  font-size: 0.45rem;
+  letter-spacing: 0.15em;
+  color: rgba(201, 169, 110, 0.35);
+  line-height: 1.5;
+}
+
+.agenda-pass-val {
+  font-size: 0.6rem;
+  color: var(--cream-dim);
+  letter-spacing: 0.1em;
+}
+
+.agenda-body {
+  padding: 1.75rem 2rem;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.75rem;
+}
+
+.agenda-item { display: flex; gap: 1rem; }
+
+.agenda-icon-wrap {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border: 1px solid rgba(201, 169, 110, 0.12);
+  background: rgba(201, 169, 110, 0.03);
+  border-radius: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.agenda-icon-wrap .material-icons { font-size: 18px; color: var(--gold); }
+
+.agenda-item-label {
+  font-size: 0.4rem;
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+  color: rgba(201, 169, 110, 0.35);
+  margin-bottom: 0.3rem;
+}
+
+.agenda-item-value {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.05rem;
+  font-weight: 400;
+  color: var(--cream);
+  line-height: 1.4;
+}
+
+.agenda-footer {
+  padding: 1.25rem 2rem;
+  border-top: 1px solid var(--border-dim);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.agenda-cta {
+  padding: 0.75rem 1.5rem;
+  background: transparent;
+  border: 1px solid var(--gold);
+  color: var(--gold);
+  font-family: 'DM Mono', monospace;
+  font-size: 0.55rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  cursor: pointer;
+  border-radius: 1px;
+  transition: all 0.4s ease;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.agenda-cta:hover {
+  background: var(--gold);
+  color: var(--bg-deep);
+  box-shadow: 0 0 20px rgba(201, 169, 110, 0.15);
+}
+
+.agenda-cta .material-icons { font-size: 13px; }
+
+.agenda-note {
+  font-size: 0.45rem;
+  letter-spacing: 0.15em;
+  color: rgba(201, 169, 110, 0.2);
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.agenda-note .material-icons { font-size: 11px; }
+
+/* Sign-off */
+.signoff {
+  text-align: center;
+  padding-top: 1rem;
+  opacity: 0;
+  transform: translateY(10px);
+  transition: all 1s ease;
+}
+
+.signoff.visible { opacity: 1; transform: translateY(0); }
+
+.signoff-quote {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.1rem;
+  font-style: italic;
+  font-weight: 300;
+  color: var(--cream-dim);
+  line-height: 1.6;
+}
+
+.signoff-quote .name { color: var(--rose-soft); font-style: normal; font-weight: 500; }
+
+.signoff-end {
+  font-size: 0.4rem;
+  letter-spacing: 0.5em;
+  text-transform: uppercase;
+  color: rgba(201, 169, 110, 0.15);
+  margin-top: 1.5rem;
+}
+
+/* Celebration Overlay */
+.celebration {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: rgba(12, 10, 9, 0.95);
+  backdrop-filter: blur(30px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5rem;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 1s ease;
+}
+
+.celebration.visible { opacity: 1; pointer-events: all; }
+
+.celeb-heart {
+  font-size: 4rem;
+  color: var(--rose);
+  animation: heartPulse 1s ease-in-out infinite;
+}
+
+@keyframes heartPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.15); }
+}
+
+.celeb-text {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 2.5rem;
+  font-weight: 300;
+  font-style: italic;
+  color: var(--gold-light);
+  text-align: center;
+  line-height: 1.4;
+  letter-spacing: 0.02em;
+}
+
+.celeb-sub {
+  font-size: 0.55rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--cream-dim);
+}
+
+.celeb-dismiss {
+  margin-top: 1rem;
+  padding: 0.75rem 2rem;
+  background: none;
+  border: 1px solid rgba(201, 169, 110, 0.2);
+  color: var(--gold);
+  font-family: 'DM Mono', monospace;
+  font-size: 0.5rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  cursor: pointer;
+  border-radius: 1px;
+  transition: all 0.4s ease;
+}
+
+.celeb-dismiss:hover {
+  background: rgba(201, 169, 110, 0.1);
+  border-color: rgba(201, 169, 110, 0.4);
+}
+
+@media (max-width: 640px) {
+  .main-narrow { padding: 2rem 1.25rem 3rem; gap: 2.5rem; }
+  .question-text { font-size: 2.5rem; }
+  .question-text .valentine { font-size: 3.2rem; }
+  .agenda-body { grid-template-columns: 1fr; gap: 1.25rem; }
+  .agenda-header { flex-direction: column; gap: 0.75rem; }
+}

@@ -1,0 +1,109 @@
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1.25rem 2rem;
+  border-bottom: 1px solid var(--border-dim);
+  backdrop-filter: blur(12px);
+  background: rgba(12, 10, 9, 0.6);
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+
+.topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.topbar-icon {
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--gold);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.topbar-icon .material-icons {
+  font-size: 16px;
+  color: var(--gold);
+}
+
+.topbar-icon::after {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border: 1px solid var(--border-light);
+  border-radius: 50%;
+  animation: pulse-ring 3s ease-in-out infinite;
+}
+
+@keyframes pulse-ring {
+  0%, 100% { opacity: 0; transform: scale(0.95); }
+  50% { opacity: 1; transform: scale(1.05); }
+}
+
+.topbar-label {
+  font-size: 0.6rem;
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+  color: var(--gold);
+  font-weight: 500;
+}
+
+.topbar-meta {
+  font-size: 0.55rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--cream-faint);
+  display: flex;
+  gap: 2rem;
+}
+
+.topbar-meta span { display: flex; align-items: center; gap: 0.4rem; }
+
+.dot-live {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--gold);
+  animation: blink 2.5s ease-in-out infinite;
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 0.3; }
+  50% { opacity: 1; }
+}
+
+/* Level Indicators */
+.level-indicator {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.level-pip {
+  width: 20px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--cream-faint);
+  transition: all 0.4s ease;
+}
+
+.level-pip.active {
+  background: var(--gold);
+  box-shadow: 0 0 8px rgba(201, 169, 110, 0.4);
+}
+
+.level-pip.completed {
+  background: var(--success);
+}
+
+@media (max-width: 640px) {
+  .topbar { padding: 1rem 1.25rem; }
+  .topbar-meta { display: none; }
+}

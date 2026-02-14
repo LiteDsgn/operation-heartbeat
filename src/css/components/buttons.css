@@ -1,0 +1,63 @@
+.btn-primary, .cta-btn, .next-btn {
+  padding: 1.1rem 2rem;
+  background: transparent;
+  border: 1px solid var(--gold);
+  color: var(--gold);
+  font-family: 'DM Mono', monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.45em;
+  text-transform: uppercase;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  transition: all 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  border-radius: 1px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+.btn-primary:hover, .cta-btn:hover, .next-btn:hover {
+  color: #000000; /* Maximum contrast black */
+  font-weight: 600; /* Bolder text for readability */
+  border-color: transparent;
+  box-shadow: 0 0 40px rgba(201, 169, 110, 0.4);
+  letter-spacing: 0.55em;
+  background: linear-gradient(135deg, var(--gold) 0%, var(--rose) 100%);
+}
+
+.btn-primary::before, .cta-btn::before, .next-btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, var(--gold) 0%, var(--rose) 100%);
+  opacity: 0;
+  transition: opacity 0.5s ease;
+  z-index: 1;
+}
+
+.btn-primary:hover::before, .cta-btn:hover::before, .next-btn:hover::before {
+  opacity: 1;
+}
+
+.btn-primary span, .cta-btn span, .next-btn span,
+.btn-primary .material-icons, .cta-btn .material-icons, .next-btn .material-icons {
+  position: relative;
+  z-index: 2;
+  transition: color 0.3s ease;
+}
+
+.btn-primary:hover span, .cta-btn:hover span, .next-btn:hover span,
+.btn-primary:hover .material-icons, .cta-btn:hover .material-icons, .next-btn:hover .material-icons {
+  color: #000000;
+}
+
+.btn-primary .material-icons, .cta-btn .material-icons, .next-btn .material-icons {
+  font-size: 14px;
+  transition: transform 0.4s ease;
+}
+
+.btn-primary:hover .material-icons, .cta-btn:hover .material-icons, .next-btn:hover .material-icons {
+  transform: translateX(4px);
+}

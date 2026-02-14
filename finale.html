@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Operation: Heartbeat — Mission Complete</title>
+  <link rel="stylesheet" href="src/css/main.css">
+  <link rel="stylesheet" href="src/css/pages/finale.css">
+</head>
+<body>
+
+  <!-- Falling Hearts Layer -->
+  <div class="hearts-layer" id="heartsLayer"></div>
+
+  <div id="topbar-container"></div>
+
+  <div class="page">
+    <main class="main-container main-narrow">
+      
+      <!-- Heartbeat Line -->
+      <div class="heartbeat-line">
+        <svg class="heartbeat-svg" viewBox="0 0 800 30" fill="none" stroke-width="0.8">
+          <polyline points="0,15 60,15 80,15 90,5 100,25 110,10 120,20 130,15 200,15 260,15 280,15 290,5 300,25 310,10 320,20 330,15 400,15 460,15 480,15 490,5 500,25 510,10 520,20 530,15 600,15 660,15 680,15 690,5 700,25 710,10 720,20 730,15 800,15" stroke="rgba(196,122,122,0.5)"/>
+        </svg>
+      </div>
+
+      <!-- Typed Love Letter -->
+      <div class="letter-area">
+        <div class="letter-from">Encrypted Personal Log — Eyes Only</div>
+        <div class="letter-body" id="letterBody"></div>
+      </div>
+
+      <!-- The Big Question -->
+      <div class="question-area" id="questionArea">
+        <div class="question-text">
+          Will you be my
+          <span class="valentine">Valentine?</span>
+        </div>
+        <div class="btn-area">
+          <button class="yes-btn" id="yesBtn">
+            <span class="material-icons">favorite</span>
+            Yes
+          </button>
+          <button class="no-btn" id="noBtn">No (not recommended)</button>
+        </div>
+      </div>
+
+      <!-- Agenda Card -->
+      <div class="agenda-section" id="agendaSection">
+        <div class="agenda-card">
+          <div class="agenda-header">
+            <div>
+              <div class="agenda-title">Valentine's Evening, 2026</div>
+              <div class="agenda-title-sub">Classification: For Your Eyes Only</div>
+            </div>
+            <div class="agenda-pass">
+              <span class="material-icons">qr_code_2</span>
+              <div>
+                <div class="agenda-pass-id">Pass ID</div>
+                <div class="agenda-pass-val">OP-HB-2026</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="agenda-body">
+            <div class="agenda-item">
+              <div class="agenda-icon-wrap"><span class="material-icons">schedule</span></div>
+              <div>
+                <div class="agenda-item-label">Rendezvous Time</div>
+                <div class="agenda-item-value">7:00 PM</div>
+              </div>
+            </div>
+            <div class="agenda-item">
+              <div class="agenda-icon-wrap"><span class="material-icons">location_on</span></div>
+              <div>
+                <div class="agenda-item-label">Coordinates</div>
+                <div class="agenda-item-value">[Restaurant Name]</div>
+              </div>
+            </div>
+            <div class="agenda-item">
+              <div class="agenda-icon-wrap"><span class="material-icons">checkroom</span></div>
+              <div>
+                <div class="agenda-item-label">Dress Code</div>
+                <div class="agenda-item-value">Elegant Evening</div>
+              </div>
+            </div>
+            <div class="agenda-item">
+              <div class="agenda-icon-wrap"><span class="material-icons">restaurant</span></div>
+              <div>
+                <div class="agenda-item-label">Mission Objective</div>
+                <div class="agenda-item-value">A dinner worthy of us</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="agenda-footer">
+            <button class="agenda-cta">
+              <span class="material-icons">confirmation_number</span>
+              Save the Date
+            </button>
+            <div class="agenda-note">
+              <span class="material-icons">info</span>
+              Further intel will be transmitted to your secure line.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sign Off -->
+      <div class="signoff" id="signoff">
+        <p class="signoff-quote">
+          "Agent <span class="name">[Wife's Name]</span>,
+          you have successfully and permanently captured my heart."
+        </p>
+        <p class="signoff-end">Terminal Session Complete &middot; End of Operation Heartbeat</p>
+      </div>
+
+    </main>
+
+    <div id="footer-container"></div>
+  </div>
+
+  <!-- Celebration Overlay -->
+  <div class="celebration" id="celebration">
+    <div class="celeb-heart"><span class="material-icons" style="font-size: inherit;">favorite</span></div>
+    <div class="celeb-text">
+      Mission accomplished.<br/>
+      I love you, <em class="text-rose-soft">Lanre</em>.
+    </div>
+    <div class="celeb-sub">See you tonight, agent.</div>
+    <button class="celeb-dismiss" id="dismissBtn">View the Details</button>
+  </div>
+
+  <div class="watermark">02.14</div>
+
+  <script type="module" src="src/js/pages/finale.js"></script>
+</body>
+</html>

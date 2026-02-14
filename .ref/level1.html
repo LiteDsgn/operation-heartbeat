@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Operation: Heartbeat — Level 1</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet"/>
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --gold: #c9a96e;
+    --gold-light: #e4cc97;
+    --gold-pale: #f5e6c8;
+    --rose: #c47a7a;
+    --rose-soft: #d4a0a0;
+    --rose-blush: #e8c4c4;
+    --bg-deep: #0c0a09;
+    --bg-warm: #141110;
+    --bg-card: #1a1614;
+    --cream: #f0e6d6;
+    --cream-dim: rgba(240, 230, 214, 0.6);
+    --cream-faint: rgba(240, 230, 214, 0.15);
+    --success: #7ab87a;
+  }
+
+  body {
+    font-family: 'DM Mono', monospace;
+    background: var(--bg-deep);
+    color: var(--cream);
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* ── Ambient Background ── */
+  .bg-radial {
+    position: fixed; inset: 0;
+    background:
+      radial-gradient(ellipse 60% 50% at 30% 20%, rgba(201, 169, 110, 0.07) 0%, transparent 70%),
+      radial-gradient(ellipse 50% 60% at 75% 80%, rgba(196, 122, 122, 0.05) 0%, transparent 70%);
+    pointer-events: none; z-index: 0;
+  }
+  .grain {
+    position: fixed; inset: 0; opacity: 0.035; pointer-events: none; z-index: 1;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-repeat: repeat; background-size: 150px;
+  }
+  .scanline {
+    position: fixed; inset: 0;
+    background: repeating-linear-gradient(0deg, transparent, transparent 3px, rgba(201,169,110,0.01) 3px, rgba(201,169,110,0.01) 4px);
+    pointer-events: none; z-index: 2;
+  }
+
+  /* ── Layout ── */
+  .page { position: relative; z-index: 10; min-height: 100vh; display: flex; flex-direction: column; }
+
+  /* ── Top Bar ── */
+  .topbar {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 1.25rem 2rem;
+    border-bottom: 1px solid rgba(201,169,110,0.12);
+    backdrop-filter: blur(12px);
+    background: rgba(12,10,9,0.6);
+    position: sticky; top: 0; z-index: 50;
+  }
+  .topbar-left { display: flex; align-items: center; gap: 0.75rem; }
+  .topbar-icon {
+    width: 36px; height: 36px; border: 1px solid var(--gold); border-radius: 50%;
+    display: flex; align-items: center; justify-content: center; position: relative;
+  }
+  .topbar-icon .material-icons { font-size: 16px; color: var(--gold); }
+  .topbar-icon::after {
+    content: ''; position: absolute; inset: -3px;
+    border: 1px solid rgba(201,169,110,0.3); border-radius: 50%;
+    animation: pulse-ring 3s ease-in-out infinite;
+  }
+  @keyframes pulse-ring {
+    0%, 100% { opacity: 0; transform: scale(0.95); }
+    50% { opacity: 1; transform: scale(1.05); }
+  }
+  .topbar-label {
+    font-size: 0.6rem; letter-spacing: 0.35em; text-transform: uppercase;
+    color: var(--gold); font-weight: 500;
+  }
+  .topbar-right { display: flex; align-items: center; gap: 2rem; }
+  .topbar-meta {
+    font-size: 0.5rem; letter-spacing: 0.2em; text-transform: uppercase;
+    color: rgba(201,169,110,0.3); display: flex; gap: 2rem;
+  }
+  .level-indicator {
+    display: flex; align-items: center; gap: 0.5rem;
+  }
+  .level-pip {
+    width: 20px; height: 3px; border-radius: 2px; background: rgba(201,169,110,0.15);
+    transition: all 0.4s ease;
+  }
+  .level-pip.active { background: var(--gold); box-shadow: 0 0 8px rgba(201,169,110,0.4); }
+  .level-pip.completed { background: var(--success); }
+
+  /* ── Main ── */
+  .main {
+    flex: 1; display: flex; padding: 2rem;
+    gap: 2.5rem; max-width: 1100px; margin: 0 auto; width: 100%;
+  }
+
+  /* ── Briefing Sidebar ── */
+  .sidebar {
+    width: 280px; flex-shrink: 0;
+    display: flex; flex-direction: column; gap: 1.5rem;
+  }
+  .brief-card {
+    border: 1px solid rgba(201,169,110,0.12);
+    background: linear-gradient(170deg, rgba(26,22,20,0.9) 0%, rgba(20,17,16,0.95) 100%);
+    border-radius: 2px; padding: 1.5rem; position: relative; overflow: hidden;
+  }
+  .brief-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent); opacity: 0.4;
+  }
+  .brief-title {
+    font-size: 0.55rem; letter-spacing: 0.4em; text-transform: uppercase;
+    color: var(--gold); margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;
+  }
+  .brief-title::before {
+    content: ''; width: 4px; height: 4px; border-radius: 50%; background: var(--gold);
+  }
+  .brief-text {
+    font-family: 'Cormorant Garamond', serif; font-size: 1rem;
+    font-style: italic; line-height: 1.7; color: var(--cream-dim);
+  }
+  .brief-text em { color: var(--gold-light); font-style: normal; }
+
+  /* Objectives */
+  .objectives { list-style: none; display: flex; flex-direction: column; gap: 0.6rem; }
+  .objectives li {
+    display: flex; align-items: center; gap: 0.6rem;
+    font-size: 0.6rem; letter-spacing: 0.15em; text-transform: uppercase;
+    color: rgba(201,169,110,0.4); transition: all 0.4s ease;
+  }
+  .objectives li .material-icons { font-size: 14px; }
+  .objectives li.completed { color: var(--success); }
+  .objectives li.active { color: var(--gold-light); }
+
+  /* Stats */
+  .stat-row {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 0.5rem; letter-spacing: 0.2em; text-transform: uppercase;
+    color: rgba(201,169,110,0.25); padding: 0.35rem 0;
+    border-bottom: 1px solid rgba(201,169,110,0.05);
+  }
+  .stat-row:last-child { border-bottom: none; }
+  .stat-val { color: rgba(201,169,110,0.5); }
+
+  .progress-track {
+    width: 100%; height: 3px; background: rgba(201,169,110,0.08);
+    border-radius: 2px; overflow: hidden; margin-top: 0.75rem;
+  }
+  .progress-fill {
+    height: 100%; width: 0%; border-radius: 2px;
+    background: linear-gradient(90deg, var(--gold), var(--rose));
+    transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* ── Puzzle Area ── */
+  .puzzle-section {
+    flex: 1; display: flex; flex-direction: column; align-items: center;
+    justify-content: center; gap: 2rem;
+  }
+
+  .puzzle-frame {
+    position: relative; padding: 6px;
+    border: 1px solid rgba(201,169,110,0.2);
+    background: rgba(201,169,110,0.03);
+    border-radius: 3px;
+    box-shadow: 0 0 40px rgba(201,169,110,0.06);
+  }
+  .puzzle-frame::before {
+    content: ''; position: absolute; top: -1px; left: 20%; right: 20%; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent); opacity: 0.5;
+  }
+  .puzzle-frame-label {
+    position: absolute; top: -10px; right: 12px;
+    font-size: 0.45rem; letter-spacing: 0.3em; text-transform: uppercase;
+    color: var(--bg-deep); background: var(--gold); padding: 2px 8px;
+    border-radius: 1px; font-weight: 500;
+  }
+
+  .puzzle-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(3, 1fr);
+    gap: 4px;
+    width: 390px; height: 390px;
+    background: rgba(201,169,110,0.05);
+    border-radius: 2px;
+  }
+
+  .puzzle-tile {
+    position: relative; overflow: hidden; border-radius: 2px;
+    cursor: grab; user-select: none;
+    border: 1px solid rgba(201,169,110,0.1);
+    transition: box-shadow 0.3s ease, border-color 0.3s ease;
+    background: var(--bg-card);
+  }
+  .puzzle-tile:hover {
+    border-color: rgba(201,169,110,0.35);
+    box-shadow: 0 0 15px rgba(201,169,110,0.12);
+  }
+  .puzzle-tile.dragging {
+    opacity: 0.5;
+    border-color: var(--gold);
+    box-shadow: 0 0 20px rgba(201,169,110,0.3);
+  }
+  .puzzle-tile.drag-over {
+    border-color: var(--rose);
+    box-shadow: 0 0 20px rgba(196,122,122,0.25);
+  }
+  .puzzle-tile.correct {
+    border-color: rgba(122,184,122,0.4);
+  }
+  .puzzle-tile img {
+    width: 100%; height: 100%; object-fit: cover;
+    display: block;
+    filter: sepia(0.15) brightness(0.85) contrast(1.05);
+    transition: filter 0.5s ease;
+  }
+  .puzzle-tile.correct img {
+    filter: sepia(0.05) brightness(0.95) contrast(1.02);
+  }
+  .puzzle-tile .tile-id {
+    position: absolute; top: 4px; left: 4px;
+    font-size: 0.4rem; letter-spacing: 0.15em;
+    color: var(--gold); background: rgba(12,10,9,0.7);
+    padding: 1px 5px; border-radius: 1px;
+    pointer-events: none; opacity: 0.7;
+  }
+
+  .empty-tile {
+    border: 1px dashed rgba(201,169,110,0.15);
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(201,169,110,0.02); border-radius: 2px;
+  }
+  .empty-tile .material-icons {
+    font-size: 24px; color: rgba(201,169,110,0.12);
+  }
+
+  /* Solved state */
+  .puzzle-grid.solved .puzzle-tile {
+    border-color: transparent; cursor: default;
+  }
+  .puzzle-grid.solved .puzzle-tile img {
+    filter: none;
+  }
+  .puzzle-grid.solved .tile-id { display: none; }
+  .puzzle-grid.solved {
+    gap: 0px;
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  /* ── Moves counter ── */
+  .puzzle-status {
+    display: flex; align-items: center; gap: 2rem;
+    font-size: 0.5rem; letter-spacing: 0.25em; text-transform: uppercase;
+    color: rgba(201,169,110,0.35);
+  }
+  .puzzle-status .material-icons { font-size: 12px; }
+
+  /* ── Input / Verification ── */
+  .verify-section {
+    width: 100%; max-width: 390px;
+    opacity: 0; transform: translateY(12px);
+    transition: all 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    pointer-events: none;
+  }
+  .verify-section.visible {
+    opacity: 1; transform: translateY(0); pointer-events: all;
+  }
+
+  .verify-label {
+    font-size: 0.5rem; letter-spacing: 0.35em; text-transform: uppercase;
+    color: rgba(201,169,110,0.4); margin-bottom: 0.5rem; padding-left: 2px;
+  }
+  .verify-input-wrap { position: relative; }
+  .verify-input {
+    width: 100%; padding: 1rem 1.25rem;
+    background: rgba(26,22,20,0.8);
+    border: 1px solid rgba(201,169,110,0.2);
+    border-radius: 2px; outline: none;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.15rem; font-style: italic;
+    color: var(--gold-light); letter-spacing: 0.05em;
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+  }
+  .verify-input::placeholder {
+    color: rgba(201,169,110,0.15); font-style: italic;
+  }
+  .verify-input:focus {
+    border-color: var(--gold);
+    box-shadow: 0 0 20px rgba(201,169,110,0.08);
+  }
+  .verify-btn {
+    position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+    background: transparent; border: 1px solid rgba(201,169,110,0.3);
+    color: var(--gold); padding: 0.45rem 1rem;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.55rem; letter-spacing: 0.3em; text-transform: uppercase;
+    cursor: pointer; border-radius: 1px;
+    transition: all 0.4s ease; display: flex; align-items: center; gap: 0.4rem;
+  }
+  .verify-btn:hover {
+    background: var(--gold); color: var(--bg-deep);
+    box-shadow: 0 0 15px rgba(201,169,110,0.2);
+  }
+  .verify-btn .material-icons { font-size: 12px; }
+
+  .verify-hint {
+    margin-top: 0.75rem;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .hint-btn {
+    background: none; border: none; cursor: pointer;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.45rem; letter-spacing: 0.2em; text-transform: uppercase;
+    color: rgba(201,169,110,0.2);
+    transition: color 0.3s ease;
+  }
+  .hint-btn:hover { color: rgba(201,169,110,0.5); }
+  .hint-pips { display: flex; gap: 4px; }
+  .hint-pip {
+    width: 5px; height: 5px; border-radius: 50%;
+    background: rgba(201,169,110,0.12);
+  }
+
+  /* Feedback messages */
+  .feedback {
+    margin-top: 0.75rem;
+    font-size: 0.55rem; letter-spacing: 0.15em;
+    text-align: center; min-height: 1.2em;
+    transition: all 0.3s ease;
+  }
+  .feedback.error { color: var(--rose); }
+  .feedback.success { color: var(--success); }
+
+  /* ── Success Overlay ── */
+  .success-overlay {
+    position: fixed; inset: 0; z-index: 100;
+    background: rgba(12,10,9,0.92);
+    backdrop-filter: blur(20px);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 2rem;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.8s ease;
+  }
+  .success-overlay.visible { opacity: 1; pointer-events: all; }
+  .success-badge {
+    font-size: 0.5rem; letter-spacing: 0.4em; text-transform: uppercase;
+    color: var(--success); border: 1px solid rgba(122,184,122,0.3);
+    padding: 0.35rem 1rem; border-radius: 1px;
+  }
+  .success-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2.5rem; font-weight: 300; font-style: italic;
+    color: var(--gold-light); text-align: center;
+    letter-spacing: 0.03em; line-height: 1.3;
+  }
+  .success-sub {
+    font-size: 0.6rem; letter-spacing: 0.2em;
+    color: var(--cream-dim); text-align: center; max-width: 400px;
+    line-height: 1.8;
+  }
+  .next-btn {
+    margin-top: 1rem; padding: 1rem 2.5rem;
+    background: transparent; border: 1px solid var(--gold);
+    color: var(--gold); font-family: 'DM Mono', monospace;
+    font-size: 0.65rem; letter-spacing: 0.4em; text-transform: uppercase;
+    cursor: pointer; border-radius: 1px;
+    transition: all 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    display: flex; align-items: center; gap: 0.75rem;
+  }
+  .next-btn:hover {
+    background: linear-gradient(135deg, var(--gold), var(--rose));
+    color: var(--bg-deep); border-color: transparent;
+    box-shadow: 0 0 40px rgba(201,169,110,0.2);
+  }
+  .next-btn .material-icons { font-size: 14px; transition: transform 0.3s ease; }
+  .next-btn:hover .material-icons { transform: translateX(4px); }
+
+  /* ── Corner Ornaments ── */
+  .corner { position: fixed; width: 50px; height: 50px; opacity: 0.1; pointer-events: none; z-index: 5; }
+  .corner-tl { top: 70px; left: 16px; }
+  .corner-br { bottom: 16px; right: 16px; transform: scale(-1); }
+  .corner svg { width: 100%; height: 100%; }
+
+  /* ── Watermark ── */
+  .watermark {
+    position: fixed; bottom: -15px; right: -5px;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 7rem; font-weight: 300;
+    color: rgba(201,169,110,0.03); pointer-events: none;
+    z-index: 3; line-height: 1;
+  }
+
+  /* ── Footer ── */
+  .footer {
+    padding: 1rem 2rem;
+    border-top: 1px solid rgba(201,169,110,0.08);
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 0.45rem; letter-spacing: 0.25em; text-transform: uppercase;
+    color: rgba(201,169,110,0.18);
+  }
+
+  /* ── Entry Animations ── */
+  .fade-in {
+    opacity: 0; transform: translateY(10px);
+    animation: fadeUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+  .fd1 { animation-delay: 0.1s; }
+  .fd2 { animation-delay: 0.25s; }
+  .fd3 { animation-delay: 0.45s; }
+  .fd4 { animation-delay: 0.65s; }
+  @keyframes fadeUp {
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── Responsive ── */
+  @media (max-width: 860px) {
+    .main { flex-direction: column; align-items: center; padding: 1.5rem 1rem; gap: 1.5rem; }
+    .sidebar { width: 100%; max-width: 420px; }
+    .puzzle-grid { width: 320px; height: 320px; }
+    .verify-section { max-width: 320px; }
+    .topbar-meta { display: none; }
+    .watermark { font-size: 4rem; }
+  }
+  @media (max-width: 400px) {
+    .puzzle-grid { width: 280px; height: 280px; }
+    .verify-section { max-width: 280px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-radial"></div>
+<div class="grain"></div>
+<div class="scanline"></div>
+
+<div class="corner corner-tl"><svg viewBox="0 0 60 60" fill="none" stroke="rgba(201,169,110,0.6)" stroke-width="0.5"><path d="M0 40 L0 0 L40 0"/><circle cx="0" cy="0" r="2"/></svg></div>
+<div class="corner corner-br"><svg viewBox="0 0 60 60" fill="none" stroke="rgba(201,169,110,0.6)" stroke-width="0.5"><path d="M0 40 L0 0 L40 0"/><circle cx="0" cy="0" r="2"/></svg></div>
+<div class="watermark">01</div>
+
+<div class="page">
+  <!-- Top Bar -->
+  <header class="topbar fade-in fd1">
+    <div class="topbar-left">
+      <div class="topbar-icon">
+        <span class="material-icons">favorite_border</span>
+      </div>
+      <span class="topbar-label">Operation: Heartbeat</span>
+    </div>
+    <div class="topbar-right">
+      <div class="level-indicator">
+        <div class="level-pip active"></div>
+        <div class="level-pip"></div>
+        <div class="level-pip"></div>
+        <div class="level-pip"></div>
+      </div>
+      <div class="topbar-meta">
+        <span>Level 01: Origin Story</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main -->
+  <main class="main">
+    <!-- Sidebar Briefing -->
+    <aside class="sidebar fade-in fd2">
+      <div class="brief-card">
+        <div class="brief-title">Mission Briefing</div>
+        <div class="brief-text">
+          A fragmented memory has been recovered from the archive — the <em>Primary Rendezvous Point</em>. The place where it all began.
+          <br/><br/>
+          Reassemble the visual data, then confirm the location to proceed.
+        </div>
+      </div>
+
+      <div class="brief-card">
+        <div class="brief-title">Objectives</div>
+        <ul class="objectives" id="objectives">
+          <li class="active" id="obj1">
+            <span class="material-icons">radio_button_unchecked</span>
+            <span>Reconstruct the image</span>
+          </li>
+          <li id="obj2">
+            <span class="material-icons">radio_button_unchecked</span>
+            <span>Identify the location</span>
+          </li>
+          <li id="obj3">
+            <span class="material-icons">lock</span>
+            <span>Unlock Level 02</span>
+          </li>
+        </ul>
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+      </div>
+
+      <div class="brief-card" style="padding: 1rem 1.25rem;">
+        <div class="stat-row"><span>Fragments</span> <span class="stat-val" id="correctCount">0 / 8</span></div>
+        <div class="stat-row"><span>Moves</span> <span class="stat-val" id="moveCount">0</span></div>
+        <div class="stat-row"><span>Signal</span> <span class="stat-val" style="color: var(--gold);">Stable</span></div>
+      </div>
+    </aside>
+
+    <!-- Puzzle -->
+    <section class="puzzle-section">
+      <div class="puzzle-frame fade-in fd3">
+        <div class="puzzle-frame-label">Encrypted Visual</div>
+        <div class="puzzle-grid" id="puzzleGrid"></div>
+      </div>
+
+      <div class="puzzle-status fade-in fd4">
+        <span><span class="material-icons">swap_horiz</span> Drag tiles to swap positions</span>
+      </div>
+
+      <!-- Verify Input (hidden until puzzle solved) -->
+      <div class="verify-section" id="verifySection">
+        <div class="verify-label">Identify the Location</div>
+        <div class="verify-input-wrap">
+          <input
+            type="text"
+            class="verify-input"
+            id="locationInput"
+            placeholder="Enter the name of this place..."
+            autocomplete="off"
+          />
+          <button class="verify-btn" id="verifyBtn" onclick="verifyLocation()">
+            Verify
+            <span class="material-icons">arrow_forward</span>
+          </button>
+        </div>
+        <div class="verify-hint">
+          <button class="hint-btn" onclick="giveHint()">Request Hint [<span id="hintCount">3</span> remaining]</button>
+          <div class="hint-pips">
+            <div class="hint-pip" id="pip1"></div>
+            <div class="hint-pip" id="pip2"></div>
+            <div class="hint-pip" id="pip3"></div>
+          </div>
+        </div>
+        <div class="feedback" id="feedback"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <span>Secure Channel Active</span>
+    <span>Operation: Heartbeat — Level 01</span>
+  </footer>
+</div>
+
+<!-- Success Overlay -->
+<div class="success-overlay" id="successOverlay">
+  <div class="success-badge">Access Granted</div>
+  <div class="success-title">
+    Memory Restored.<br/>
+    The origin point is confirmed.
+  </div>
+  <div class="success-sub">
+    You found it — the place where this story began.<br/>
+    The next chapter of the mission awaits.
+  </div>
+  <button class="next-btn" onclick="window.location.href='#level2'">
+    Proceed to Level 02
+    <span class="material-icons">arrow_forward</span>
+  </button>
+</div>
+
+<script>
+  // ═══════════════════════════════════════
+  //  CONFIGURATION
+  // ═══════════════════════════════════════
+  //
+  //  Replace IMAGE_URL with the real photo URL.
+  //  Replace CORRECT_ANSWERS with the restaurant name
+  //  (and any acceptable variations).
+
+  const IMAGE_URL = 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=800&q=80';
+  const CORRECT_ANSWERS = ['restaurant name', 'the restaurant name', 'alternate name'];
+  const HINTS = [
+    'Think back to where we had our very first dinner together...',
+    'It was a warm evening, and the lights were golden...',
+    'The name has [X] letters...',
+  ];
+
+  // ═══════════════════════════════════════
+  //  PUZZLE LOGIC
+  // ═══════════════════════════════════════
+
+  const grid = document.getElementById('puzzleGrid');
+  const correctCountEl = document.getElementById('correctCount');
+  const moveCountEl = document.getElementById('moveCount');
+  const progressFill = document.getElementById('progressFill');
+  const verifySection = document.getElementById('verifySection');
+
+  let tiles = [0, 1, 2, 3, 4, 5, 6, 7, 8]; // 8 = empty
+  let moves = 0;
+  let solved = false;
+  let dragSrc = null;
+  let hintsUsed = 0;
+
+  // Shuffle (Fisher-Yates, skip index 8 = empty)
+  function shuffle(arr) {
+    const a = arr.slice();
+    // Shuffle until solvable and not already solved
+    do {
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+    } while (!isSolvable(a) || isComplete(a));
+    return a;
+  }
+
+  function isSolvable(arr) {
+    let inv = 0;
+    const filtered = arr.filter(x => x !== 8);
+    for (let i = 0; i < filtered.length; i++) {
+      for (let j = i + 1; j < filtered.length; j++) {
+        if (filtered[i] > filtered[j]) inv++;
+      }
+    }
+    return inv % 2 === 0;
+  }
+
+  function isComplete(arr) {
+    return arr.every((v, i) => v === i);
+  }
+
+  function render() {
+    grid.innerHTML = '';
+    let correctTiles = 0;
+
+    tiles.forEach((tileIndex, pos) => {
+      if (tileIndex === 8) {
+        // Empty slot
+        const el = document.createElement('div');
+        el.className = 'empty-tile';
+        el.innerHTML = '<span class="material-icons">grid_view</span>';
+        el.dataset.pos = pos;
+
+        // Allow drop on empty
+        el.addEventListener('dragover', e => e.preventDefault());
+        el.addEventListener('drop', e => handleDrop(e, pos));
+
+        grid.appendChild(el);
+        return;
+      }
+
+      const el = document.createElement('div');
+      el.className = 'puzzle-tile';
+      el.draggable = true;
+      el.dataset.pos = pos;
+
+      const isCorrect = tileIndex === pos;
+      if (isCorrect) {
+        el.classList.add('correct');
+        correctTiles++;
+      }
+
+      // Image positioning: divide into 3x3
+      const row = Math.floor(tileIndex / 3);
+      const col = tileIndex % 3;
+      el.innerHTML = `
+        <img
+          src="${IMAGE_URL}"
+          alt="Memory fragment"
+          style="object-position: ${col * 50}% ${row * 50}%;"
+          draggable="false"
+        />
+        <span class="tile-id">${String(tileIndex + 1).padStart(2, '0')}</span>
+      `;
+
+      el.addEventListener('dragstart', e => handleDragStart(e, pos));
+      el.addEventListener('dragend', handleDragEnd);
+      el.addEventListener('dragover', e => {
+        e.preventDefault();
+        el.classList.add('drag-over');
+      });
+      el.addEventListener('dragleave', () => el.classList.remove('drag-over'));
+      el.addEventListener('drop', e => handleDrop(e, pos));
+
+      // Touch support
+      el.addEventListener('touchstart', e => handleTouchStart(e, pos), { passive: true });
+
+      grid.appendChild(el);
+    });
+
+    correctCountEl.textContent = `${correctTiles} / 8`;
+    progressFill.style.width = `${(correctTiles / 8) * 60}%`; // 60% for puzzle, 40% for location
+
+    if (isComplete(tiles) && !solved) {
+      puzzleSolved();
+    }
+  }
+
+  function handleDragStart(e, pos) {
+    dragSrc = pos;
+    e.target.classList.add('dragging');
+    e.dataTransfer.effectAllowed = 'move';
+  }
+
+  function handleDragEnd(e) {
+    e.target.classList.remove('dragging');
+    document.querySelectorAll('.drag-over').forEach(el => el.classList.remove('drag-over'));
+  }
+
+  function handleDrop(e, targetPos) {
+    e.preventDefault();
+    document.querySelectorAll('.drag-over').forEach(el => el.classList.remove('drag-over'));
+    if (dragSrc === null || dragSrc === targetPos) return;
+
+    // Swap tiles
+    [tiles[dragSrc], tiles[targetPos]] = [tiles[targetPos], tiles[dragSrc]];
+    moves++;
+    moveCountEl.textContent = moves;
+    dragSrc = null;
+    render();
+  }
+
+  // Simple touch: tap two tiles to swap
+  let touchFirst = null;
+  function handleTouchStart(e, pos) {
+    if (solved) return;
+    if (touchFirst === null) {
+      touchFirst = pos;
+      e.target.closest('.puzzle-tile').style.borderColor = 'var(--gold)';
+    } else {
+      // Swap
+      [tiles[touchFirst], tiles[pos]] = [tiles[pos], tiles[touchFirst]];
+      moves++;
+      moveCountEl.textContent = moves;
+      touchFirst = null;
+      render();
+    }
+  }
+
+  function puzzleSolved() {
+    solved = true;
+    grid.classList.add('solved');
+    progressFill.style.width = '60%';
+
+    // Update objectives
+    const obj1 = document.getElementById('obj1');
+    obj1.classList.remove('active');
+    obj1.classList.add('completed');
+    obj1.querySelector('.material-icons').textContent = 'check_circle';
+
+    const obj2 = document.getElementById('obj2');
+    obj2.classList.add('active');
+
+    // Show verify section
+    setTimeout(() => {
+      verifySection.classList.add('visible');
+      document.getElementById('locationInput').focus();
+    }, 800);
+  }
+
+  // ═══════════════════════════════════════
+  //  VERIFICATION
+  // ═══════════════════════════════════════
+
+  function verifyLocation() {
+    const input = document.getElementById('locationInput').value.trim().toLowerCase();
+    const feedback = document.getElementById('feedback');
+
+    if (!input) {
+      feedback.textContent = 'Please enter a location name.';
+      feedback.className = 'feedback error';
+      return;
+    }
+
+    if (CORRECT_ANSWERS.includes(input)) {
+      feedback.textContent = 'Location confirmed.';
+      feedback.className = 'feedback success';
+      progressFill.style.width = '100%';
+
+      const obj2 = document.getElementById('obj2');
+      obj2.classList.remove('active');
+      obj2.classList.add('completed');
+      obj2.querySelector('.material-icons').textContent = 'check_circle';
+
+      const obj3 = document.getElementById('obj3');
+      obj3.classList.add('active');
+      obj3.querySelector('.material-icons').textContent = 'lock_open';
+
+      setTimeout(() => {
+        document.getElementById('successOverlay').classList.add('visible');
+      }, 1200);
+    } else {
+      feedback.textContent = 'Location not recognized. Try again, agent.';
+      feedback.className = 'feedback error';
+      document.getElementById('locationInput').value = '';
+    }
+  }
+
+  // Enter key
+  document.getElementById('locationInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') verifyLocation();
+  });
+
+  // Hints
+  function giveHint() {
+    if (hintsUsed >= 3) return;
+    const feedback = document.getElementById('feedback');
+    feedback.textContent = HINTS[hintsUsed];
+    feedback.className = 'feedback';
+    feedback.style.color = 'var(--gold-light)';
+    feedback.style.fontFamily = "'Cormorant Garamond', serif";
+    feedback.style.fontStyle = 'italic';
+    feedback.style.fontSize = '0.7rem';
+
+    hintsUsed++;
+    document.getElementById('hintCount').textContent = 3 - hintsUsed;
+    document.getElementById(`pip${hintsUsed}`).style.background = 'var(--gold)';
+  }
+
+  // ═══════════════════════════════════════
+  //  INIT
+  // ═══════════════════════════════════════
+  tiles = shuffle(tiles);
+  render();
+</script>
+
+</body>
+</html>
