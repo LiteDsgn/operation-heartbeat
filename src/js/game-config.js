@@ -18,7 +18,9 @@ export const DEFAULT_CONFIG = {
     SECRET_WORD: 'ADORED',
     MAX_ATTEMPTS: 5,
     WORD_LENGTH: 6,
-    HINT_MESSAGE: "A six-letter word describing how I feel about you..."
+    HINT_MESSAGE: "A six-letter word describing how I feel about you...",
+    CIPHER_PRE: '"We always end up watching the most',
+    CIPHER_POST: 'movies."'
   },
   level3: {
     SECRET_WORD: 'FOREVER',

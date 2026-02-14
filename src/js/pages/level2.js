@@ -55,6 +55,16 @@ if (briefText && CONFIG.HINT_MESSAGE) {
   briefText.innerHTML = `${CONFIG.HINT_MESSAGE}<br/><br/>Decode it to prove we're in sync.`;
 }
 
+// Set Intercepted Signal
+  const decryptMsg = document.getElementById('decryptMsg');
+  if (decryptMsg) {
+    const hiddenChars = Array(CONFIG.WORD_LENGTH).fill('<span class="hidden-char"></span>').join('');
+    // Use fallback if config is missing (but respect empty string if intentionally set)
+    const pre = CONFIG.CIPHER_PRE !== undefined ? CONFIG.CIPHER_PRE : '"We always end up watching the most';
+    const post = CONFIG.CIPHER_POST !== undefined ? CONFIG.CIPHER_POST : 'movies."';
+    decryptMsg.innerHTML = `${pre} <br/>${hiddenChars}<br/> ${post}`;
+  }
+
 // Build Keyboard
 const kbLayout = [
   ['Q','W','E','R','T','Y','U','I','O','P'],

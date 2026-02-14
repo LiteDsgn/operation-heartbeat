@@ -17,6 +17,8 @@ const inputs = {
   },
   l2: {
     word: document.getElementById('l2_word'),
+    cipherPre: document.getElementById('l2_cipher_pre'),
+    cipherPost: document.getElementById('l2_cipher_post'),
     hint: document.getElementById('l2_hint'),
     attempts: document.getElementById('l2_attempts'),
   },
@@ -55,6 +57,8 @@ function init() {
 
   // Level 2
   inputs.l2.word.value = config.level2.SECRET_WORD;
+  inputs.l2.cipherPre.value = config.level2.CIPHER_PRE !== undefined ? config.level2.CIPHER_PRE : '"We always end up watching the most';
+  inputs.l2.cipherPost.value = config.level2.CIPHER_POST !== undefined ? config.level2.CIPHER_POST : 'movies."';
   inputs.l2.hint.value = config.level2.HINT_MESSAGE || '';
   inputs.l2.attempts.value = config.level2.MAX_ATTEMPTS;
 
@@ -126,6 +130,8 @@ saveBtn.addEventListener('click', () => {
     level2: {
       ...config.level2,
       SECRET_WORD: inputs.l2.word.value.trim().toUpperCase(),
+      CIPHER_PRE: inputs.l2.cipherPre.value.trim(),
+      CIPHER_POST: inputs.l2.cipherPost.value.trim(),
       HINT_MESSAGE: inputs.l2.hint.value.trim(),
       MAX_ATTEMPTS: parseInt(inputs.l2.attempts.value, 10),
       WORD_LENGTH: inputs.l2.word.value.trim().length,
