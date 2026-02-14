@@ -11,11 +11,11 @@ const GLOBAL_CONFIG = getGameConfig().global;
 // Init Shared
 initBackground();
 initTopbar({ 
-  title: 'Operation: Heartbeat', 
+  title: 'Plz-Say-Yes', 
   currentLevel: 3, 
-  metaText: 'Level 03: The Master Key' 
+  metaText: 'Level 03: Decryption' 
 });
-initFooter('Secure Channel Active — Operation: Heartbeat — Level 03');
+initFooter('Secure Channel Active — Plz-Say-Yes — Level 03');
 
 // State
 let attempts = 0;

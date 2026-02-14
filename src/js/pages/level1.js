@@ -14,11 +14,11 @@ CONFIG.HINTS = CONFIG.HINTS.map(hint => hint.replace('[Wife\'s Name]', GLOBAL_CO
 // Init Shared
 initBackground();
 initTopbar({ 
-  title: 'Operation: Heartbeat', 
+  title: 'Plz-Say-Yes', 
   currentLevel: 1, 
   metaText: 'Level 01: Origin Story' 
 });
-initFooter('Secure Channel Active — Operation: Heartbeat — Level 01');
+initFooter('Secure Channel Active — Plz-Say-Yes — Level 01');
 
 // State
 let tiles = [0, 1, 2, 3, 4, 5, 6, 7, 8]; // 8 = empty

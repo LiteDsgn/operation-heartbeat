@@ -15,11 +15,11 @@ if (nameEl && GLOBAL_CONFIG.RECIPIENT) nameEl.textContent = GLOBAL_CONFIG.RECIPI
 // Init Shared
 initBackground();
 initTopbar({ 
-  title: 'Operation: Heartbeat', 
+  title: 'Plz-Say-Yes', 
   currentLevel: 2, 
-  metaText: 'Level 02: The Sync Test' 
+  metaText: 'Level 02: Neural Sync' 
 });
-initFooter('Secure Channel Active — Operation: Heartbeat — Level 02');
+initFooter('Secure Channel Active — Plz-Say-Yes — Level 02');
 
 // State
 let currentRow = 0;

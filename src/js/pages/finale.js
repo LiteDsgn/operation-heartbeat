@@ -7,11 +7,11 @@ import { getGameConfig } from '../game-config.js';
 // Init Shared
 initBackground();
 initTopbar({ 
-  title: 'Operation: Heartbeat', 
+  title: 'Plz-Say-Yes', 
   currentLevel: 4, 
   metaText: 'Final Extraction' 
 });
-initFooter('Operation: Heartbeat &middot; February 14, 2026 &middot; Encrypted with Love');
+initFooter('Plz-Say-Yes &middot; February 14, 2026 &middot; Encrypted with Love');
 
 // Configuration
 const CONFIG = getGameConfig().finale;

@@ -73,7 +73,7 @@ export const DEFAULT_CONFIG = {
     ],
     AGENDA: {
       TITLE: "Valentine's Evening, 2026",
-      PASS_ID: "OP-HB-2026",
+      PASS_ID: "PLZ-SY-2026",
       TIME: "8:00 PM",
       LOCATION: "Our Bedroom. Hahaha!",
       DRESS_CODE: "Elegant Evening",
@@ -83,7 +83,7 @@ export const DEFAULT_CONFIG = {
 };
 
 export function getGameConfig() {
-  const saved = localStorage.getItem('op_heartbeat_config');
+  const saved = localStorage.getItem('plz_say_yes_config');
   if (saved) {
     try {
       // Simple merge: assumes structure hasn't drastically changed
@@ -107,10 +107,10 @@ export function getGameConfig() {
 }
 
 export function saveGameConfig(newConfig) {
-  localStorage.setItem('op_heartbeat_config', JSON.stringify(newConfig));
+  localStorage.setItem('plz_say_yes_config', JSON.stringify(newConfig));
 }
 
 export function resetGameConfig() {
-  localStorage.removeItem('op_heartbeat_config');
+  localStorage.removeItem('plz_say_yes_config');
   window.location.reload();
 }

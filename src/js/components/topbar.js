@@ -24,7 +24,7 @@ export function initTopbar({ title, currentLevel, metaText }) {
         <div class="topbar-icon">
           <span class="material-icons">favorite_border</span>
         </div>
-        <span class="topbar-label">Operation: Heartbeat</span>
+        <span class="topbar-label">Plz-Say-Yes</span>
       </div>
       <div class="topbar-right">
         <div class="topbar-controls">
