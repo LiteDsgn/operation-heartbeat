@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>URGENT: Mission Assignment</title>
+  <style>
+    /* Reset & Base */
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #0c0a09;
+      font-family: 'Courier New', Courier, monospace;
+      color: #f0e6d6;
+      -webkit-font-smoothing: antialiased;
+    }
+    
+    .email-container {
+      max-width: 600px;
+      margin: 0 auto;
+      background-color: #141110;
+      border: 1px solid rgba(201, 169, 110, 0.2);
+    }
+
+    /* Header */
+    .header {
+      background-color: #1a1614;
+      padding: 20px;
+      text-align: center;
+      border-bottom: 2px solid #c9a96e;
+      position: relative;
+    }
+
+    .header-top {
+      color: #c47a7a;
+      font-size: 10px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+      font-weight: bold;
+    }
+
+    .logo {
+      color: #c9a96e;
+      font-size: 24px;
+      letter-spacing: 2px;
+      font-weight: bold;
+      text-transform: uppercase;
+    }
+
+    /* Content */
+    .content {
+      padding: 40px 30px;
+      line-height: 1.6;
+    }
+
+    .classification-stamp {
+      border: 1px solid #c47a7a;
+      color: #c47a7a;
+      display: inline-block;
+      padding: 5px 10px;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      margin-bottom: 25px;
+    }
+
+    h1 {
+      color: #c9a96e;
+      font-size: 20px;
+      margin: 0 0 20px 0;
+      letter-spacing: 1px;
+    }
+
+    p {
+      margin: 0 0 20px 0;
+      color: rgba(240, 230, 214, 0.8);
+      font-size: 14px;
+    }
+
+    .highlight {
+      color: #c9a96e;
+      font-weight: bold;
+    }
+
+    /* Mission Card */
+    .mission-card {
+      background: rgba(201, 169, 110, 0.05);
+      border: 1px dashed rgba(201, 169, 110, 0.3);
+      padding: 20px;
+      margin: 30px 0;
+      font-size: 13px;
+    }
+
+    .mission-row {
+      display: flex;
+      margin-bottom: 10px;
+    }
+
+    .mission-label {
+      width: 100px;
+      color: #c9a96e;
+      text-transform: uppercase;
+      font-size: 10px;
+      letter-spacing: 1px;
+    }
+
+    .mission-val {
+      color: #f0e6d6;
+    }
+
+    /* CTA Button */
+    .btn-container {
+      text-align: center;
+      margin: 40px 0;
+    }
+
+    .cta-btn {
+      display: inline-block;
+      background-color: transparent;
+      border: 1px solid #c9a96e;
+      color: #c9a96e;
+      padding: 15px 30px;
+      text-decoration: none;
+      text-transform: uppercase;
+      letter-spacing: 3px;
+      font-size: 14px;
+      font-weight: bold;
+      transition: all 0.3s ease;
+    }
+
+    .cta-btn:hover {
+      background-color: #c9a96e;
+      color: #0c0a09;
+      box-shadow: 0 0 15px rgba(201, 169, 110, 0.4);
+    }
+
+    /* Footer */
+    .footer {
+      background-color: #0c0a09;
+      padding: 20px;
+      text-align: center;
+      font-size: 10px;
+      color: rgba(240, 230, 214, 0.3);
+      border-top: 1px solid rgba(201, 169, 110, 0.1);
+      letter-spacing: 1px;
+    }
+
+    .footer a {
+      color: rgba(201, 169, 110, 0.5);
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+
+  <div style="padding: 40px 0;">
+    <div class="email-container">
+      
+      <!-- Header -->
+      <div class="header">
+        <div class="header-top">Top Secret // For Your Eyes Only</div>
+        <div class="logo">Plz-Say-Yes</div>
+      </div>
+
+      <!-- Content -->
+      <div class="content">
+        <!-- Animated Scanner GIF Placeholder -->
+        <div style="text-align: center; margin-bottom: 25px;">
+           <img src="https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExM3Z0Z3k5a3Z0Z3k5a3Z0Z3k5a3Z0Z3k5a3Z0Z3k5a3Z0Z3k5YSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/3o7TKSjRrfIPjeiVyM/giphy.gif" 
+                alt="Security Scan" 
+                style="width: 100%; max-width: 400px; border: 1px solid rgba(201, 169, 110, 0.3); border-radius: 4px;">
+        </div>
+
+        <div class="classification-stamp">Classified: Level 1 Clearance</div>
+        
+        <h1>Mission Assignment: Operation Heartbeat</h1>
+        
+        <p>Agent <span class="highlight"></span>,</p>
+        
+        <p>Intelligence has intercepted a high-priority transmission specifically encoded for your biometrics. Our analysts have determined that this is not a drill.</p>
+        
+        <p>You have been selected for a covert operation that requires immediate attention. Your objective is to decrypt the secure message waiting at the secure terminal.</p>
+
+        <div class="mission-card">
+          <div class="mission-row">
+            <div class="mission-label">Objective</div>
+            <div class="mission-val">Decryption & Extraction</div>
+          </div>
+          <div class="mission-row">
+            <div class="mission-label">Target</div>
+            <div class="mission-val">Secure Heartbeat Protocol</div>
+          </div>
+          <div class="mission-row">
+            <div class="mission-label">Status</div>
+            <div class="mission-val" style="color: #c47a7a;">PENDING ACTIVATION</div>
+          </div>
+        </div>
+
+        <p>Failure to accept this mission is not an option. The future of our alliance depends on your response.</p>
+        
+        <div class="btn-container">
+          <a href="https://plz-say-yes.netlify.app/" class="cta-btn">Access Secure Terminal</a>
+        </div>
+        
+        <p style="font-size: 12px; text-align: center; color: rgba(201, 169, 110, 0.5);">
+          * This message will self-destruct after read... just kidding. But seriously, click it.
+        </p>
+      </div>
+
+      <!-- Footer -->
+      <div class="footer">
+        <p>SECURE CHANNEL: ENCRYPTED WITH 256-BIT LOVE</p>
+        <p>&copy; 2026 Plz-Say-Yes Agency. All Rights Reserved.</p>
+      </div>
+
+    </div>
+  </div>
+
+</body>
+</html>
