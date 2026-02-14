@@ -44,6 +44,21 @@ if (agenda) {
   }
 }
 
+// Update Dynamic Names (Static Elements)
+if (GLOBAL_CONFIG.RECIPIENT) {
+  // Agenda Subtitle
+  const agendaSub = document.querySelector('.agenda-title-sub');
+  if (agendaSub) agendaSub.textContent = `Classification: For ${GLOBAL_CONFIG.RECIPIENT}'s Eyes Only`;
+
+  // Signoff Name
+  const signoffName = document.querySelector('.signoff-quote .name');
+  if (signoffName) signoffName.textContent = GLOBAL_CONFIG.RECIPIENT;
+
+  // Celebration Name (in overlay)
+  const celebName = document.querySelector('.celeb-text em');
+  if (celebName) celebName.textContent = GLOBAL_CONFIG.RECIPIENT;
+}
+
 // DOM Elements
 const letterEl = select('#letterBody');
 const questionArea = select('#questionArea');
