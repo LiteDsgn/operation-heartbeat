@@ -55,6 +55,41 @@
   font-weight: 500;
 }
 
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+}
+
+.topbar-controls {
+  display: flex;
+  align-items: center;
+}
+
+.icon-btn {
+  background: transparent;
+  border: 1px solid var(--border-light);
+  color: var(--gold);
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.icon-btn:hover, .icon-btn.active {
+  border-color: var(--gold);
+  background: rgba(201, 169, 110, 0.1);
+  box-shadow: 0 0 10px rgba(201, 169, 110, 0.2);
+}
+
+.icon-btn .material-icons {
+  font-size: 16px;
+}
+
 .topbar-meta {
   font-size: 0.55rem;
   letter-spacing: 0.2em;

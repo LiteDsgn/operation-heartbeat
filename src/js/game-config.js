@@ -1,7 +1,9 @@
 export const DEFAULT_CONFIG = {
   global: {
     RECIPIENT: 'Olanrewaju',
-    CODENAME: 'Mummy Torera'
+    CODENAME: 'Mummy Torera',
+    MUSIC_URL: 'src/assets/background-music.mp3',
+    MUSIC_VOLUME: 0.3
   },
   level1: {
     IMAGE_URL: 'src/assets/puzzle-level.webp',

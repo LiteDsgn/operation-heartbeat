@@ -1,3 +1,5 @@
+import { audioManager } from './audio-manager.js';
+
 /**
  * Renders the top navigation bar
  * @param {Object} options
@@ -25,6 +27,11 @@ export function initTopbar({ title, currentLevel, metaText }) {
         <span class="topbar-label">Operation: Heartbeat</span>
       </div>
       <div class="topbar-right">
+        <div class="topbar-controls">
+          <button id="musicToggle" class="icon-btn" aria-label="Toggle Music">
+            <span class="material-icons">music_off</span>
+          </button>
+        </div>
         ${currentLevel >= 0 ? `
           <div class="level-indicator">
             ${pips}
@@ -48,6 +55,28 @@ export function initTopbar({ title, currentLevel, metaText }) {
     topbarLeft.style.cursor = 'pointer';
     topbarLeft.addEventListener('click', () => {
       window.location.href = 'index.html';
+    });
+  }
+
+  // Initialize Audio Controls
+  const musicBtn = document.getElementById('musicToggle');
+  if (musicBtn) {
+    // Initial state
+    if (audioManager.isPlaying) {
+      musicBtn.querySelector('.material-icons').textContent = 'music_note';
+      musicBtn.classList.add('active');
+    }
+    
+    musicBtn.addEventListener('click', () => {
+      audioManager.toggle();
+      const icon = musicBtn.querySelector('.material-icons');
+      if (audioManager.isPlaying) {
+        icon.textContent = 'music_note';
+        musicBtn.classList.add('active');
+      } else {
+        icon.textContent = 'music_off';
+        musicBtn.classList.remove('active');
+      }
     });
   }
 }

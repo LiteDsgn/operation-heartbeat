@@ -7,6 +7,8 @@ const inputs = {
   global: {
     recipient: document.getElementById('g_recipient'),
     codename: document.getElementById('g_codename'),
+    music: document.getElementById('g_music_url'),
+    volume: document.getElementById('g_music_vol'),
   },
   l1: {
     image: document.getElementById('l1_image'),
@@ -43,6 +45,8 @@ function init() {
   // Global
   inputs.global.recipient.value = config.global.RECIPIENT || 'Lanre';
   inputs.global.codename.value = config.global.CODENAME || 'Valentine';
+  inputs.global.music.value = config.global.MUSIC_URL || '';
+  inputs.global.volume.value = config.global.MUSIC_VOLUME || 0.3;
 
   // Level 1
   inputs.l1.image.value = config.level1.IMAGE_URL;
@@ -110,6 +114,8 @@ saveBtn.addEventListener('click', () => {
       ...config.global,
       RECIPIENT: inputs.global.recipient.value.trim(),
       CODENAME: inputs.global.codename.value.trim(),
+      MUSIC_URL: inputs.global.music.value.trim(),
+      MUSIC_VOLUME: parseFloat(inputs.global.volume.value) || 0.3,
     },
     level1: {
       ...config.level1,

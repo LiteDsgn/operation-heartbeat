@@ -3,6 +3,7 @@ import { initTopbar } from '../components/topbar.js';
 import { initFooter } from '../components/footer.js';
 import { typeWriter, select } from '../utils.js';
 import { getGameConfig } from '../game-config.js';
+import { audioManager } from '../components/audio-manager.js';
 
 // Configuration
 const GLOBAL_CONFIG = getGameConfig().global;
@@ -130,6 +131,9 @@ function startLoadingSequence() {
 loaderContinue.addEventListener('click', () => {
   loaderOverlay.classList.add('hidden');
   
+  // Try to start music
+  audioManager.play();
+
   // Start page animations
   setTimeout(() => {
     initMugshotAnimation(); // Start mugshot animation
